@@ -1,7 +1,25 @@
 // app/api/settings/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { isAuthenticated } from '@/lib/auth';
+
+const SESSION_COOKIE = 'admin_session';
+const SESSION_VALUE = 'authenticated';
+
+function isAuthed(req: NextRequest): boolean {
+  const cookieHeader = req.headers.get('cookie') ?? '';
+  const cookies = Object.fromEntries(
+    cookieHeader
+      .split(';')
+      .filter(Boolean)
+      .map((c) => {
+        const eqIdx = c.indexOf('=');
+        const k = c.slice(0, eqIdx).trim();
+        const v = c.slice(eqIdx + 1).trim();
+        return [k, decodeURIComponent(v)];
+      })
+  );
+  return cookies[SESSION_COOKIE] === SESSION_VALUE;
+}
 
 export async function GET() {
   const settings = await prisma.setting.findMany();
@@ -11,7 +29,7 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!isAuthenticated()) {
+  if (!isAuthed(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
