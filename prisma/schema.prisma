@@ -1,0 +1,38 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Apartment {
+  id          String           @id @default(cuid())
+  title       String
+  description String
+  type        String           // e.g. "1 Bedroom", "2 Bedroom", "Studio"
+  view        String           // e.g. "Margalla View", "City View", "Garden View"
+  coverId     String?          // ID of the cover ApartmentImage
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  images      ApartmentImage[]
+}
+
+model ApartmentImage {
+  id          String    @id @default(cuid())
+  url         String
+  publicId    String    // Cloudinary public_id for deletion
+  apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  apartmentId String
+  createdAt   DateTime  @default(now())
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique  // e.g. "hero", "contact_phone", "contact_email"
+  value     String            // JSON string for arrays, plain string for simple values
+  updatedAt DateTime @updatedAt
+}

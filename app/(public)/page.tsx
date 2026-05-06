@@ -1,0 +1,97 @@
+// app/(public)/page.tsx
+import { prisma } from '@/lib/prisma';
+import HeroSlider from '@/components/public/HeroSlider';
+import ApartmentCard from '@/components/public/ApartmentCard';
+
+async function getHeroImages(): Promise<string[]> {
+  try {
+    const setting = await prisma.setting.findUnique({ where: { key: 'hero' } });
+    if (!setting) return [];
+    const parsed = JSON.parse(setting.value);
+    // Support both plain URL strings and {url, publicId} objects
+    return parsed.map((item: string | { url: string }) =>
+      typeof item === 'string' ? item : item.url
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function getApartments() {
+  return prisma.apartment.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: { images: true },
+  });
+}
+
+export default async function HomePage() {
+  const [heroImages, apartments] = await Promise.all([
+    getHeroImages(),
+    getApartments(),
+  ]);
+
+  return (
+    <>
+      {/* Hero */}
+      <HeroSlider images={heroImages} />
+
+      {/* Apartments Section */}
+      <section id="apartments" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
+        {/* Section header */}
+        <div className="text-center mb-14">
+          <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
+            Our Collection
+          </p>
+          <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
+            Curated Residences
+          </h2>
+          <div className="w-16 h-px bg-gold-400 mx-auto mt-5" />
+          <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
+            Each apartment at Centaurus has been thoughtfully appointed to deliver
+            an unparalleled experience of comfort and elegance.
+          </p>
+        </div>
+
+        {/* Grid */}
+        {apartments.length === 0 ? (
+          <div className="text-center py-20 text-stone-400 font-body">
+            No apartments listed yet. Check back soon.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {apartments.map((apt, i) => (
+              <ApartmentCard key={apt.id} apartment={apt} index={i} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Why Centaurus */}
+      <section className="bg-stone-900 text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
+              The Centaurus Difference
+            </p>
+            <h2 className="font-display text-4xl md:text-5xl leading-tight">
+              Living Redefined
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+            {[
+              { icon: '🏔️', title: 'Margalla Views', desc: 'Wake up to breathtaking mountain vistas every morning from your private residence.' },
+              { icon: '✨', title: 'Premium Finishes', desc: 'Marble countertops, hardwood floors, and designer fixtures throughout every apartment.' },
+              { icon: '🏙️', title: 'Prime Location', desc: 'In the heart of Islamabad, steps from world-class dining, shopping, and business.' },
+            ].map((f) => (
+              <div key={f.title} className="flex flex-col items-center gap-4">
+                <span className="text-4xl">{f.icon}</span>
+                <h3 className="font-display text-2xl text-gold-300">{f.title}</h3>
+                <p className="font-body text-stone-400 leading-relaxed text-sm">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
