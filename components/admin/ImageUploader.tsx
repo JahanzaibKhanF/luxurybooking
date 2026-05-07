@@ -1,111 +1,197 @@
-// app/(public)/page.tsx
-export const revalidate = 60; // ISR: regenerate every 60 seconds
+'use client';
+// components/admin/ImageUploader.tsx
 
-import { prisma } from '@/lib/prisma';
-import HeroSlider from '@/components/public/HeroSlider';
-import ApartmentCard from '@/components/public/ApartmentCard';
+import { useState, useRef } from 'react';
+import Image from 'next/image';
+import toast from 'react-hot-toast';
 
-export const metadata = {
-  title: 'Centaurus Luxury Apartments – Islamabad',
-  description:
-    'Browse premium furnished apartments at Centaurus, Islamabad. Stunning Margalla views, world-class finishes, prime location.',
-  openGraph: {
-    title: 'Centaurus Luxury Apartments – Islamabad',
-    description:
-      'Premium furnished apartments in the heart of Islamabad with breathtaking Margalla views.',
-    url: 'https://yoursite.com', // ← replace with your real domain
-    type: 'website',
-  },
-};
+export interface UploadedImage {
+  url: string;
+  publicId: string;
+  /** id is set when the image already exists in DB */
+  id?: string;
+}
 
-async function getHeroImages(): Promise<string[]> {
+interface Props {
+  images: UploadedImage[];
+  onImagesChange: (images: UploadedImage[]) => void;
+  coverId?: string;
+  onCoverChange?: (id: string) => void;
+  folder?: string;
+  maxImages?: number;
+}
+
+// Silently delete a publicId from Cloudinary (fire-and-forget, errors swallowed)
+async function deleteFromCloudinary(publicId: string) {
   try {
-    const setting = await prisma.setting.findUnique({ where: { key: 'hero' } });
-    if (!setting) return [];
-    const parsed = JSON.parse(setting.value);
-    return parsed.map((item: string | { url: string }) =>
-      typeof item === 'string' ? item : item.url
-    );
+    await fetch('/api/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ publicId }),
+    });
   } catch {
-    return [];
+    // silently ignore — worst case an orphaned image stays in Cloudinary
   }
 }
 
-async function getApartments() {
-  return prisma.apartment.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: { images: true },
-  });
-}
+export default function ImageUploader({
+  images,
+  onImagesChange,
+  coverId,
+  onCoverChange,
+  folder = 'centaurus/apartments',
+  maxImages = 10,
+}: Props) {
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-export default async function HomePage() {
-  const [heroImages, apartments] = await Promise.all([
-    getHeroImages(),
-    getApartments(),
-  ]);
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+
+    const remaining = maxImages - images.length;
+    const toUpload = Array.from(files).slice(0, remaining);
+
+    if (toUpload.length === 0) {
+      toast.error(`Maximum ${maxImages} images allowed`);
+      return;
+    }
+
+    setUploading(true);
+    const uploaded: UploadedImage[] = [];
+
+    for (const file of toUpload) {
+      try {
+        const base64 = await fileToBase64(file);
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ base64, folder }),
+        });
+        if (!res.ok) throw new Error('Upload failed');
+        const data = await res.json();
+        uploaded.push({ url: data.url, publicId: data.publicId });
+      } catch {
+        toast.error(`Failed to upload ${file.name}`);
+      }
+    }
+
+    const newImages = [...images, ...uploaded];
+    onImagesChange(newImages);
+
+    // Auto-set cover if none set
+    if (!coverId && uploaded.length > 0 && onCoverChange) {
+      onCoverChange(uploaded[0].publicId);
+    }
+
+    setUploading(false);
+    toast.success(`${uploaded.length} image(s) uploaded`);
+  }
+
+  function removeImage(index: number) {
+    const removed = images[index];
+    const newImages = images.filter((_, i) => i !== index);
+    onImagesChange(newImages);
+
+    // Reset cover if removed image was cover
+    if (coverId === removed.publicId && onCoverChange) {
+      onCoverChange(newImages[0]?.publicId ?? '');
+    }
+
+    // If this image was freshly uploaded (no DB id), delete it from Cloudinary now
+    // so it doesn't become an orphan if the form is never submitted
+    if (!removed.id) {
+      deleteFromCloudinary(removed.publicId);
+    }
+  }
 
   return (
-    <>
-      {/* Hero */}
-      <HeroSlider images={heroImages} />
-
-      {/* Apartments Section */}
-      <section id="apartments" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
-        {/* Section header */}
-        <div className="text-center mb-14">
-          <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
-            Our Collection
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
-            Curated Residences
-          </h2>
-          <div className="w-16 h-px bg-gold-400 mx-auto mt-5" />
-          <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
-            Each apartment at Centaurus has been thoughtfully appointed to deliver
-            an unparalleled experience of comfort and elegance.
-          </p>
-        </div>
-
-        {/* Grid */}
-        {apartments.length === 0 ? (
-          <div className="text-center py-20 text-stone-400 font-body">
-            No apartments listed yet. Check back soon.
+    <div>
+      {/* Upload zone */}
+      <div
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+        className="border-2 border-dashed border-stone-200 rounded-xl p-8 text-center cursor-pointer hover:border-stone-400 hover:bg-stone-50 transition"
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => handleFiles(e.target.files)}
+        />
+        {uploading ? (
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-900 rounded-full animate-spin" />
+            <p className="font-body text-sm text-stone-500">Uploading…</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {apartments.map((apt, i) => (
-              <ApartmentCard key={apt.id} apartment={apt} index={i} />
-            ))}
+          <div className="flex flex-col items-center gap-2">
+            <span className="text-3xl">📤</span>
+            <p className="font-body text-sm text-stone-600">
+              Drop images here or <span className="text-stone-900 underline underline-offset-4">browse</span>
+            </p>
+            <p className="font-body text-xs text-stone-400">
+              JPG, PNG, WebP — up to {maxImages} images
+            </p>
           </div>
         )}
-      </section>
+      </div>
 
-      {/* Why Centaurus */}
-      <section className="bg-stone-900 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
-              The Centaurus Difference
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl leading-tight">
-              Living Redefined
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
-            {[
-              { icon: '🏔️', title: 'Margalla Views', desc: 'Wake up to breathtaking mountain vistas every morning from your private residence.' },
-              { icon: '✨', title: 'Premium Finishes', desc: 'Marble countertops, hardwood floors, and designer fixtures throughout every apartment.' },
-              { icon: '🏙️', title: 'Prime Location', desc: 'In the heart of Islamabad, steps from world-class dining, shopping, and business.' },
-            ].map((f) => (
-              <div key={f.title} className="flex flex-col items-center gap-4">
-                <span className="text-4xl">{f.icon}</span>
-                <h3 className="font-display text-2xl text-gold-300">{f.title}</h3>
-                <p className="font-body text-stone-400 leading-relaxed text-sm">{f.desc}</p>
+      {/* Previews */}
+      {images.length > 0 && (
+        <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
+          {images.map((img, i) => {
+            const isCover = coverId === img.publicId || (!coverId && i === 0);
+            return (
+              <div key={img.publicId + i} className="relative group">
+                <div
+                  className={`relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${
+                    isCover ? 'border-gold-400' : 'border-transparent hover:border-stone-300'
+                  }`}
+                  onClick={() => onCoverChange?.(img.publicId)}
+                >
+                  <Image
+                    src={img.url}
+                    alt={`Image ${i + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="150px"
+                  />
+                  {isCover && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gold-400/90 text-white text-center font-body text-[10px] py-0.5">
+                      Cover
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                >
+                  ✕
+                </button>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </section>
-    </>
+      )}
+
+      {images.length > 0 && (
+        <p className="font-body text-xs text-stone-400 mt-2">
+          Click an image to set it as the cover photo
+        </p>
+      )}
+    </div>
   );
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
