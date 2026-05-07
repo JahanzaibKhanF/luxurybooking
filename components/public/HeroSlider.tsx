@@ -1,7 +1,7 @@
-// components/public/HeroSlider.tsx
 'use client';
+// components/public/HeroSlider.tsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import clsx from 'clsx';
 
@@ -18,16 +18,23 @@ const FALLBACK_IMAGES = [
 export default function HeroSlider({ images }: Props) {
   const slides = images.length > 0 ? images : FALLBACK_IMAGES;
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + slides.length) % slides.length), [slides.length]);
+  const next = useCallback(() => setCurrent((c) => (c + 1) % slides.length), [slides.length]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((c) => (c + 1) % slides.length);
-    }, 5000);
+    if (paused) return;
+    const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [paused, next]);
 
   return (
-    <div className="relative h-screen min-h-[600px] overflow-hidden">
+    <div
+      className="relative h-screen min-h-[600px] overflow-hidden"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       {/* Slides */}
       {slides.map((src, i) => (
         <div
@@ -73,6 +80,30 @@ export default function HeroSlider({ images }: Props) {
         </a>
       </div>
 
+      {/* Prev / Next arrows */}
+      {slides.length > 1 && (
+        <>
+          <button
+            onClick={prev}
+            className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white/25 transition-all"
+            aria-label="Previous slide"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            onClick={next}
+            className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white/25 transition-all"
+            aria-label="Next slide"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </>
+      )}
+
       {/* Dots */}
       {slides.length > 1 && (
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
@@ -80,9 +111,10 @@ export default function HeroSlider({ images }: Props) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
+              aria-label={`Go to slide ${i + 1}`}
               className={clsx(
                 'h-2 rounded-full transition-all duration-300',
-                i === current ? 'w-6 bg-white' : 'w-2 bg-white/50'
+                i === current ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'
               )}
             />
           ))}
