@@ -1,14 +1,28 @@
 // app/(public)/page.tsx
+export const revalidate = 60; // ISR: regenerate every 60 seconds
+
 import { prisma } from '@/lib/prisma';
 import HeroSlider from '@/components/public/HeroSlider';
 import ApartmentCard from '@/components/public/ApartmentCard';
+
+export const metadata = {
+  title: 'Centaurus Luxury Apartments – Islamabad',
+  description:
+    'Browse premium furnished apartments at Centaurus, Islamabad. Stunning Margalla views, world-class finishes, prime location.',
+  openGraph: {
+    title: 'Centaurus Luxury Apartments – Islamabad',
+    description:
+      'Premium furnished apartments in the heart of Islamabad with breathtaking Margalla views.',
+    url: 'https://yoursite.com', // ← replace with your real domain
+    type: 'website',
+  },
+};
 
 async function getHeroImages(): Promise<string[]> {
   try {
     const setting = await prisma.setting.findUnique({ where: { key: 'hero' } });
     if (!setting) return [];
     const parsed = JSON.parse(setting.value);
-    // Support both plain URL strings and {url, publicId} objects
     return parsed.map((item: string | { url: string }) =>
       typeof item === 'string' ? item : item.url
     );
