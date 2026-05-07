@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import ContactSection from '@/components/public/ContactSection';
 import ImageGallery from '@/components/public/ImageGallery';
+import ShareButtons from '@/components/public/ShareButtons';
 
 interface Props {
   params: { id: string };
 }
 
-// Convert title to readable slug for display
 function titleToSlug(title: string) {
   return title
     .toLowerCase()
@@ -39,9 +39,7 @@ async function getContactInfo() {
 export async function generateMetadata({ params }: Props) {
   const apt = await getApartment(params.id);
   if (!apt) return { title: 'Not Found' };
-
   const coverImg = apt.images.find((i) => i.id === apt.coverId) ?? apt.images[0];
-
   return {
     title: `${apt.title} – Centaurus Luxury Apartments Islamabad`,
     description: apt.description.slice(0, 160),
@@ -85,6 +83,7 @@ export default async function ApartmentDetailPage({ params }: Props) {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
           {/* Left: Details */}
           <div className="lg:col-span-2">
             <div className="flex flex-wrap gap-3 mb-4">
@@ -100,40 +99,37 @@ export default async function ApartmentDetailPage({ params }: Props) {
               {apartment.title}
             </h1>
 
-            {/* Pretty URL hint */}
             <p className="font-body text-xs text-stone-400 mb-6">
               centaurus.com/apartments/{slug}
             </p>
 
             <div className="w-12 h-px bg-gold-400 mb-8" />
 
-            <div className="prose prose-stone max-w-none">
-              <p className="font-body text-stone-600 leading-relaxed text-base whitespace-pre-wrap">
-                {apartment.description}
-              </p>
-            </div>
+            <p className="font-body text-stone-600 leading-relaxed text-base whitespace-pre-wrap">
+              {apartment.description}
+            </p>
 
             {/* Features */}
             <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-4">
               {[
-                { icon: '🛏️', label: apartment.type },
-                { icon: '🌅', label: apartment.view },
-                { icon: '✅', label: 'Fully Furnished' },
-                { icon: '📶', label: 'High-Speed WiFi' },
-                { icon: '🅿️', label: 'Covered Parking' },
-                { icon: '🏊', label: 'Pool Access' },
+                { icon: 'bed',     label: apartment.type },
+                { icon: 'sun',     label: apartment.view },
+                { icon: 'check',   label: 'Fully Furnished' },
+                { icon: 'wifi',    label: 'High-Speed WiFi' },
+                { icon: 'parking', label: 'Covered Parking' },
+                { icon: 'pool',    label: 'Pool Access' },
               ].map((f) => (
-                <div
-                  key={f.label}
-                  className="flex items-center gap-3 p-4 bg-stone-50 rounded-xl border border-stone-100"
-                >
-                  <span className="text-xl">{f.icon}</span>
-                  <span className="font-body text-sm text-stone-700">{f.label}</span>
-                </div>
+                <FeatureItem key={f.label} icon={f.icon} label={f.label} />
               ))}
             </div>
 
-            {/* Book Now CTA — mobile */}
+            {/* Share Section */}
+            <div className="mt-12 pt-8 border-t border-stone-100">
+              <p className="font-body text-sm font-medium text-stone-700 mb-4">Share this apartment</p>
+              <ShareButtons title={apartment.title} phone={contact.phone} />
+            </div>
+
+            {/* Book Now CTA — mobile only */}
             <div className="mt-8 lg:hidden">
               <a
                 href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`}
@@ -149,12 +145,69 @@ export default async function ApartmentDetailPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Right: Contact Card */}
+          {/* Right: Contact Card — full size on desktop */}
           <div className="lg:col-span-1 hidden lg:block">
             <ContactSection phone={contact.phone} email={contact.email} />
           </div>
+
         </div>
       </div>
     </div>
+  );
+}
+
+/* ── Feature chip with proper SVG icons ── */
+function FeatureItem({ icon, label }: { icon: string; label: string }) {
+  return (
+    <div className="flex items-center gap-3 p-4 bg-stone-50 rounded-xl border border-stone-100">
+      <span className="text-gold-400 flex-shrink-0">
+        <FeatureIcon name={icon} />
+      </span>
+      <span className="font-body text-sm text-stone-700">{label}</span>
+    </div>
+  );
+}
+
+function FeatureIcon({ name }: { name: string }) {
+  const cls = 'w-5 h-5';
+  if (name === 'bed') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2 20v-6a2 2 0 012-2h16a2 2 0 012 2v6M2 14V9a2 2 0 012-2h1V5a1 1 0 011-1h4a1 1 0 011 1v2h4V5a1 1 0 011-1h4a1 1 0 011 1v2h1a2 2 0 012 2v5" />
+    </svg>
+  );
+  if (name === 'sun') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <circle cx="12" cy="12" r="4" />
+      <path strokeLinecap="round" d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+    </svg>
+  );
+  if (name === 'check') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  );
+  if (name === 'wifi') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M1.5 8.5a14.25 14.25 0 0121 0M5 12.5a10.5 10.5 0 0114 0M8.5 16.5a6.75 6.75 0 017 0" />
+      <circle cx="12" cy="20" r="1" fill="currentColor" />
+    </svg>
+  );
+  if (name === 'parking') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7h4a3 3 0 010 6H9" />
+    </svg>
+  );
+  if (name === 'pool') return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2 12c1.5 0 1.5 2 3 2s1.5-2 3-2 1.5 2 3 2 1.5-2 3-2 1.5 2 3 2M2 17c1.5 0 1.5 2 3 2s1.5-2 3-2 1.5 2 3 2 1.5-2 3-2 1.5 2 3 2" />
+      <circle cx="15" cy="3" r="2" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 5v4l-3 2" />
+    </svg>
+  );
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
   );
 }
