@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAuthenticated } from '@/lib/auth';
+import { revalidatePath } from 'next/cache';
 
 export async function GET() {
   const apartments = await prisma.apartment.findMany({
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       description,
       type,
       view,
-      coverId: null, // set after we know image IDs
+      coverId: null,
       images: {
         create: (images ?? []).map((img: { url: string; publicId: string }) => ({
           url: img.url,
@@ -53,6 +54,10 @@ export async function POST(req: NextRequest) {
     });
     apartment.coverId = coverImg.id;
   }
+
+  // Revalidate public pages so new apartment shows immediately
+  revalidatePath('/');
+  revalidatePath('/apartments');
 
   return NextResponse.json(apartment, { status: 201 });
 }
