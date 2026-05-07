@@ -1,5 +1,5 @@
-// components/admin/SettingsForm.tsx
 'use client';
+// components/admin/SettingsForm.tsx
 
 import { useState } from 'react';
 import Image from 'next/image';
@@ -14,6 +14,19 @@ interface Props {
   heroImages: HeroImage[];
   phone: string;
   email: string;
+}
+
+// Silently delete a publicId from Cloudinary
+async function deleteFromCloudinary(publicId: string) {
+  try {
+    await fetch('/api/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ publicId }),
+    });
+  } catch {
+    // silently ignore
+  }
 }
 
 export default function SettingsForm({ heroImages: initial, phone: initPhone, email: initEmail }: Props) {
@@ -47,10 +60,15 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
     setHeroImages((prev) => [...prev, ...uploaded]);
     setUploading(false);
     if (uploaded.length) toast.success(`${uploaded.length} hero image(s) uploaded`);
+
+    // Reset input so the same file can be re-selected if needed
+    e.target.value = '';
   }
 
   function removeHeroImage(publicId: string) {
     setHeroImages((prev) => prev.filter((i) => i.publicId !== publicId));
+    // Delete from Cloudinary immediately so it doesn't become an orphan
+    deleteFromCloudinary(publicId);
   }
 
   async function handleSave() {
@@ -158,7 +176,7 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
       <div>
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || uploading}
           className="bg-stone-900 text-white font-body px-8 py-3 rounded-xl hover:bg-stone-800 transition disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save Settings'}
