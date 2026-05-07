@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAuthenticated } from '@/lib/auth';
 import { deleteImage } from '@/lib/cloudinary';
+import { revalidatePath } from 'next/cache';
 
 interface Params { params: { id: string } }
 
@@ -53,6 +54,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
     include: { images: true },
   });
 
+  // Revalidate public pages so edits show immediately
+  revalidatePath('/');
+  revalidatePath('/apartments');
+  revalidatePath(`/apartments/${params.id}`);
+
   return NextResponse.json(apartment);
 }
 
@@ -68,5 +74,10 @@ export async function DELETE(_: NextRequest, { params }: Params) {
   await Promise.all(images.map((img) => deleteImage(img.publicId).catch(() => {})));
 
   await prisma.apartment.delete({ where: { id: params.id } });
+
+  // Revalidate public pages so deletion shows immediately
+  revalidatePath('/');
+  revalidatePath('/apartments');
+
   return NextResponse.json({ ok: true });
 }
