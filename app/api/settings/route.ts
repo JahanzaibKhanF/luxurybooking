@@ -1,6 +1,7 @@
 // app/api/settings/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { revalidatePath } from 'next/cache';
 
 const SESSION_COOKIE = 'admin_session';
 const SESSION_VALUE = 'authenticated';
@@ -28,7 +29,8 @@ export async function GET() {
   return NextResponse.json(map);
 }
 
-export async function PUT(req: NextRequest) {
+// Support both PUT and PATCH so the client works regardless of method used
+async function handleUpdate(req: NextRequest) {
   if (!isAuthed(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -44,5 +46,18 @@ export async function PUT(req: NextRequest) {
   );
 
   await Promise.all(updates);
+
+  // Revalidate homepage so hero slider updates immediately
+  revalidatePath('/');
+
   return NextResponse.json({ ok: true });
+}
+
+export async function PUT(req: NextRequest) {
+  return handleUpdate(req);
+}
+
+// Also export PATCH in case any client uses it
+export async function PATCH(req: NextRequest) {
+  return handleUpdate(req);
 }
