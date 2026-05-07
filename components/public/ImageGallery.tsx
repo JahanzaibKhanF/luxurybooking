@@ -1,7 +1,7 @@
-// components/public/ImageGallery.tsx
 'use client';
+// components/public/ImageGallery.tsx
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import type { ApartmentImage } from '@prisma/client';
 
@@ -13,7 +13,46 @@ interface Props {
 export default function ImageGallery({ images, coverId }: Props) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-  if (images.length === 0) {
+  // Sort: cover first
+  const sorted = [
+    ...images.filter((i) => i.id === coverId),
+    ...images.filter((i) => i.id !== coverId),
+  ];
+
+  const openLightbox = useCallback((idx: number) => setLightboxIdx(idx), []);
+  const closeLightbox = useCallback(() => setLightboxIdx(null), []);
+
+  const goPrev = useCallback(() => {
+    setLightboxIdx((i) => (i === null ? 0 : (i - 1 + sorted.length) % sorted.length));
+  }, [sorted.length]);
+
+  const goNext = useCallback(() => {
+    setLightboxIdx((i) => (i === null ? 0 : (i + 1) % sorted.length));
+  }, [sorted.length]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'Escape') closeLightbox();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [lightboxIdx, goPrev, goNext, closeLightbox]);
+
+  // Prevent body scroll when lightbox open
+  useEffect(() => {
+    if (lightboxIdx !== null) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [lightboxIdx]);
+
+  if (sorted.length === 0) {
     return (
       <div className="h-80 bg-stone-100 rounded-2xl flex items-center justify-center text-stone-300 text-5xl">
         🏠
@@ -21,100 +60,138 @@ export default function ImageGallery({ images, coverId }: Props) {
     );
   }
 
-  const sorted = [
-    ...images.filter((i) => i.id === coverId),
-    ...images.filter((i) => i.id !== coverId),
-  ];
-
   const main = sorted[0];
-  const thumbnails = sorted.slice(1, 4);
-  const remaining = images.length - 4;
+  const thumbs = sorted.slice(1, 5);
+  const remaining = sorted.length - 5;
 
   return (
     <>
-      {/* Gallery grid */}
-      <div className="gallery-grid rounded-2xl overflow-hidden">
-        {/* Main image */}
+      {/* ── Gallery Grid ── */}
+      {sorted.length === 1 ? (
+        // Single image — full width
         <div
-          className="main-image relative cursor-pointer"
-          onClick={() => setLightboxIdx(0)}
+          className="relative h-[480px] rounded-2xl overflow-hidden cursor-pointer"
+          onClick={() => openLightbox(0)}
         >
-          <Image
-            src={main.url}
-            alt="Main view"
-            fill
-            className="object-cover hover:brightness-95 transition"
-            priority
-            sizes="(max-width: 768px) 100vw, 60vw"
-          />
+          <Image src={main.url} alt="Apartment" fill className="object-cover hover:brightness-95 transition" priority sizes="100vw" />
         </div>
-
-        {/* Thumbnails */}
-        {thumbnails.map((img, i) => (
-          <div
-            key={img.id}
-            className="relative cursor-pointer"
-            onClick={() => setLightboxIdx(i + 1)}
-          >
-            <Image
-              src={img.url}
-              alt={`View ${i + 2}`}
-              fill
-              className="object-cover hover:brightness-95 transition"
-              sizes="30vw"
-            />
-            {/* Show all photos button on last thumbnail */}
-            {i === thumbnails.length - 1 && remaining > 0 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setLightboxIdx(i + 1); }}
-                className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-body text-sm"
-              >
-                +{remaining + 1} photos
-              </button>
-            )}
+      ) : (
+        <div className="gallery-grid rounded-2xl overflow-hidden">
+          {/* Main image */}
+          <div className="main-image relative cursor-pointer" onClick={() => openLightbox(0)}>
+            <Image src={main.url} alt="Main view" fill className="object-cover hover:brightness-95 transition" priority sizes="(max-width: 768px) 100vw, 60vw" />
           </div>
-        ))}
-      </div>
 
-      {/* Lightbox */}
+          {/* Thumbnails */}
+          {thumbs.map((img, i) => {
+            const isLast = i === thumbs.length - 1 && remaining > 0;
+            return (
+              <div key={img.id} className="relative cursor-pointer" onClick={() => openLightbox(i + 1)}>
+                <Image src={img.url} alt={`View ${i + 2}`} fill className="object-cover hover:brightness-95 transition" sizes="30vw" />
+                {isLast && (
+                  <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center text-white gap-1">
+                    <svg className="w-6 h-6 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <rect x="3" y="3" width="18" height="18" rx="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span className="font-body text-sm font-medium">+{remaining + 1} photos</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── Thumbnail Strip below gallery (shows all images) ── */}
+      {sorted.length > 1 && (
+        <div className="flex gap-2 mt-3 overflow-x-auto pb-1 scrollbar-hide">
+          {sorted.map((img, i) => (
+            <button
+              key={img.id}
+              onClick={() => openLightbox(i)}
+              className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                i === 0 ? 'border-gold-400' : 'border-transparent hover:border-stone-300'
+              }`}
+            >
+              <Image src={img.url} alt={`Thumb ${i + 1}`} fill className="object-cover" sizes="64px" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ── Lightbox ── */}
       {lightboxIdx !== null && (
-        <div
-          className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center"
-          onClick={() => setLightboxIdx(null)}
-        >
-          <button
-            onClick={() => setLightboxIdx(null)}
-            className="absolute top-4 right-4 text-white text-2xl w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition"
-          >
-            ✕
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); setLightboxIdx((lightboxIdx - 1 + sorted.length) % sorted.length); }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white text-2xl w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition"
-          >
-            ‹
-          </button>
-          <div
-            className="relative w-full max-w-4xl h-[80vh] px-16"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Image
-              src={sorted[lightboxIdx].url}
-              alt={`Image ${lightboxIdx + 1}`}
-              fill
-              className="object-contain"
-              sizes="90vw"
-            />
+        <div className="fixed inset-0 bg-black/96 z-50 flex flex-col">
+          {/* Top bar */}
+          <div className="flex items-center justify-between px-6 py-4 flex-shrink-0">
+            <span className="font-body text-white/60 text-sm">
+              {lightboxIdx + 1} / {sorted.length}
+            </span>
+            <button
+              onClick={closeLightbox}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+              aria-label="Close"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          <button
-            onClick={(e) => { e.stopPropagation(); setLightboxIdx((lightboxIdx + 1) % sorted.length); }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white text-2xl w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition"
-          >
-            ›
-          </button>
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/50 font-body text-sm">
-            {lightboxIdx + 1} / {sorted.length}
-          </p>
+
+          {/* Main image area */}
+          <div className="flex-1 flex items-center justify-center relative px-16 min-h-0">
+            {/* Prev */}
+            <button
+              onClick={goPrev}
+              className="absolute left-3 md:left-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition z-10"
+              aria-label="Previous"
+            >
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <div className="relative w-full h-full max-w-5xl">
+              <Image
+                key={lightboxIdx}
+                src={sorted[lightboxIdx].url}
+                alt={`Image ${lightboxIdx + 1}`}
+                fill
+                className="object-contain"
+                sizes="90vw"
+              />
+            </div>
+
+            {/* Next */}
+            <button
+              onClick={goNext}
+              className="absolute right-3 md:right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition z-10"
+              aria-label="Next"
+            >
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Thumbnail strip at bottom */}
+          <div className="flex-shrink-0 px-6 py-4">
+            <div className="flex gap-2 justify-center overflow-x-auto">
+              {sorted.map((img, i) => (
+                <button
+                  key={img.id}
+                  onClick={() => setLightboxIdx(i)}
+                  className={`relative flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden border-2 transition-all ${
+                    i === lightboxIdx ? 'border-gold-400 opacity-100' : 'border-transparent opacity-50 hover:opacity-80'
+                  }`}
+                >
+                  <Image src={img.url} alt="" fill className="object-cover" sizes="56px" />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </>
