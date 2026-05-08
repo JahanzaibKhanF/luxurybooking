@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { ImagePlus, X as XIcon } from 'lucide-react';
 
 interface HeroImage {
   url: string;
@@ -14,6 +15,7 @@ interface Props {
   heroImages: HeroImage[];
   phone: string;
   email: string;
+  terms: string;
 }
 
 // Silently delete a publicId from Cloudinary
@@ -29,10 +31,11 @@ async function deleteFromCloudinary(publicId: string) {
   }
 }
 
-export default function SettingsForm({ heroImages: initial, phone: initPhone, email: initEmail }: Props) {
+export default function SettingsForm({ heroImages: initial, phone: initPhone, email: initEmail, terms: initTerms }: Props) {
   const [heroImages, setHeroImages] = useState<HeroImage[]>(initial);
   const [phone, setPhone]           = useState(initPhone);
   const [email, setEmail]           = useState(initEmail);
+  const [terms, setTerms]           = useState(initTerms);
   const [uploading, setUploading]   = useState(false);
   const [saving, setSaving]         = useState(false);
 
@@ -81,6 +84,7 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
           hero: heroImages,
           contact_phone: phone,
           contact_email: email,
+          terms_and_conditions: terms,
         }),
       });
       if (!res.ok) throw new Error();
@@ -113,7 +117,7 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
             onChange={handleHeroUpload}
             disabled={uploading}
           />
-          <span className="text-2xl">🖼️</span>
+          <ImagePlus className="w-5 h-5 text-stone-400" />
           <span className="font-body text-sm text-stone-600">
             {uploading ? 'Uploading…' : 'Upload hero images'}
           </span>
@@ -134,7 +138,7 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
                   onClick={() => removeHeroImage(img.publicId)}
                   className="absolute top-2 right-2 w-7 h-7 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
                 >
-                  ✕
+                  <XIcon className="w-3 h-3" />
                 </button>
               </div>
             ))}
@@ -170,6 +174,23 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
             />
           </div>
         </div>
+      </div>
+
+      {/* Terms & Conditions */}
+      <div className="bg-white rounded-2xl p-6 border border-stone-100">
+        <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider mb-1">
+          Terms &amp; Conditions
+        </h2>
+        <p className="font-body text-stone-400 text-sm mb-4">
+          These terms will be shown to guests when they make a booking request. Use plain text or line breaks for formatting.
+        </p>
+        <textarea
+          value={terms}
+          onChange={(e) => setTerms(e.target.value)}
+          rows={10}
+          className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
+          placeholder={"1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.\n3. No smoking inside the apartment.\n4. Pets are not allowed.\n5. A security deposit may be required upon arrival."}
+        />
       </div>
 
       {/* Save */}

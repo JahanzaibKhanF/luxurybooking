@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 'use client';
 // components/public/ImageGallery.tsx
 
@@ -54,8 +55,8 @@ export default function ImageGallery({ images, coverId }: Props) {
 
   if (sorted.length === 0) {
     return (
-      <div className="h-80 bg-stone-100 rounded-2xl flex items-center justify-center text-stone-300 text-5xl">
-        🏠
+      <div className="h-80 bg-stone-100 rounded-2xl flex items-center justify-center text-stone-300">
+        <Building2 className="w-12 h-12" />
       </div>
     );
   }

@@ -2,17 +2,18 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Apartment, ApartmentImage } from '@prisma/client';
+import { Mountain, Building2, Trees, Waves, Sunset, ChevronRight, Images } from 'lucide-react';
 
 interface Props {
   apartment: Apartment & { images: ApartmentImage[] };
   index: number;
 }
 
-const VIEW_ICONS: Record<string, string> = {
-  'Margalla View': '🏔️',
-  'City View': '🏙️',
-  'Garden View': '🌿',
-  'Pool View': '🏊',
+const VIEW_ICONS: Record<string, React.ReactNode> = {
+  'Margalla View': <Mountain className="w-4 h-4" />,
+  'City View': <Building2 className="w-4 h-4" />,
+  'Garden View': <Trees className="w-4 h-4" />,
+  'Pool View': <Waves className="w-4 h-4" />,
 };
 
 // Convert title to a readable slug for display (URL stays as id)
@@ -29,7 +30,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
     apartment.images.find((img) => img.id === apartment.coverId) ??
     apartment.images[0];
 
-  const viewIcon = VIEW_ICONS[apartment.view] ?? '🌅';
+  const viewIcon = VIEW_ICONS[apartment.view] ?? <Sunset className="w-4 h-4" />;
   const href = `/apartments/${apartment.id}`;
 
   return (
@@ -49,8 +50,8 @@ export default function ApartmentCard({ apartment, index }: Props) {
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-stone-300 text-4xl">
-              🏠
+            <div className="w-full h-full flex items-center justify-center text-stone-300">
+              <Building2 className="w-12 h-12" />
             </div>
           )}
           {/* Badge */}
@@ -63,11 +64,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
           {apartment.images.length > 1 && (
             <div className="absolute top-4 right-4">
               <span className="bg-black/50 backdrop-blur-sm font-body text-xs text-white px-2.5 py-1.5 rounded-full flex items-center gap-1">
-                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <circle cx="8.5" cy="8.5" r="1.5" />
-                  <polyline points="21 15 16 10 5 21" />
-                </svg>
+                <Images className="w-3 h-3" />
                 {apartment.images.length}
               </span>
             </div>
@@ -89,7 +86,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
         </p>
 
         <div className="flex items-center gap-1.5 font-body text-sm text-stone-500 mb-5">
-          <span>{viewIcon}</span>
+          <span className="text-stone-400">{viewIcon}</span>
           <span>{apartment.view}</span>
         </div>
 
@@ -100,9 +97,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
             className="w-full flex items-center justify-center gap-2 bg-gold-300 hover:bg-gold-400 text-stone-900 font-body font-medium text-sm py-3 rounded-xl transition-all duration-200 hover:shadow-md"
           >
             Book Now
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

@@ -7,10 +7,11 @@ import SettingsForm from '@/components/admin/SettingsForm';
 export default async function SettingsPage() {
   if (!isAuthenticated()) redirect('/admin/login');
 
-  const [heroSetting, phoneSetting, emailSetting] = await Promise.all([
+  const [heroSetting, phoneSetting, emailSetting, termsSetting] = await Promise.all([
     prisma.setting.findUnique({ where: { key: 'hero' } }),
     prisma.setting.findUnique({ where: { key: 'contact_phone' } }),
     prisma.setting.findUnique({ where: { key: 'contact_email' } }),
+    prisma.setting.findUnique({ where: { key: 'terms_and_conditions' } }),
   ]);
 
   const heroImages: Array<{ url: string; publicId: string }> = heroSetting
@@ -29,6 +30,7 @@ export default async function SettingsPage() {
         heroImages={heroImages}
         phone={phoneSetting?.value ?? ''}
         email={emailSetting?.value ?? ''}
+        terms={termsSetting?.value ?? ''}
       />
     </div>
   );
