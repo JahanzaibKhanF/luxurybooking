@@ -4,7 +4,6 @@ export const revalidate = 60; // ISR: regenerate every 60 seconds
 import { prisma } from '@/lib/prisma';
 import HeroSlider from '@/components/public/HeroSlider';
 import ApartmentCard from '@/components/public/ApartmentCard';
-import { Mountain, Sparkles, Building2 } from 'lucide-react';
 
 export const metadata = {
   title: 'Centaurus Luxury Apartments – Islamabad',
@@ -94,12 +93,12 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
             {[
-              { icon: <Mountain className="w-9 h-9 text-gold-400" />, title: 'Margalla Views', desc: 'Wake up to breathtaking mountain vistas every morning from your private residence.' },
-              { icon: <Sparkles className="w-9 h-9 text-gold-400" />, title: 'Premium Finishes', desc: 'Marble countertops, hardwood floors, and designer fixtures throughout every apartment.' },
-              { icon: <Building2 className="w-9 h-9 text-gold-400" />, title: 'Prime Location', desc: 'In the heart of Islamabad, steps from world-class dining, shopping, and business.' },
+              { icon: '🏔️', title: 'Margalla Views', desc: 'Wake up to breathtaking mountain vistas every morning from your private residence.' },
+              { icon: '✨', title: 'Premium Finishes', desc: 'Marble countertops, hardwood floors, and designer fixtures throughout every apartment.' },
+              { icon: '🏙️', title: 'Prime Location', desc: 'In the heart of Islamabad, steps from world-class dining, shopping, and business.' },
             ].map((f) => (
               <div key={f.title} className="flex flex-col items-center gap-4">
-                <span className="flex items-center justify-center">{f.icon}</span>
+                <span className="text-4xl">{f.icon}</span>
                 <h3 className="font-display text-2xl text-gold-300">{f.title}</h3>
                 <p className="font-body text-stone-400 leading-relaxed text-sm">{f.desc}</p>
               </div>

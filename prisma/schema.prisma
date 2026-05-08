@@ -36,17 +36,3 @@ model Setting {
   value     String            // JSON string for arrays, plain string for simple values
   updatedAt DateTime @updatedAt
 }
-
-model BookingRequest {
-  id            String   @id @default(cuid())
-  apartmentId   String
-  apartmentName String
-  guestName     String
-  guestPhone    String
-  guestEmail    String?
-  adults        Int      @default(1)
-  kids          Int      @default(0)
-  message       String?
-  status        String   @default("new")
-  createdAt     DateTime @default(now())
-}

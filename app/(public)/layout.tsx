@@ -12,7 +12,7 @@ export default function PublicLayout({
     <>
       <ToasterProvider />
       <Navbar />
-      <main className="pt-16 md:pt-20">{children}</main>
+      <main>{children}</main>
       <Footer />
     </>
   );
