@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 // app/admin/apartments/page.tsx
 import { isAuthenticated } from '@/lib/auth';
 import { redirect } from 'next/navigation';
@@ -77,8 +78,8 @@ export default async function AdminApartmentsPage() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-stone-300 text-xl">
-                              🏠
+                            <div className="w-full h-full flex items-center justify-center text-stone-300">
+                              <Building2 className="w-6 h-6" />
                             </div>
                           )}
                         </div>
