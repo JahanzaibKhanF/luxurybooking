@@ -167,7 +167,7 @@ export default function ApartmentForm({ mode, apartment }: Props) {
         {/* Price */}
         <div>
           <label className="block font-body text-sm text-stone-700 mb-2">
-            Monthly Price (PKR) <span className="text-stone-400 font-normal">— optional</span>
+            Night Price (PKR) <span className="text-stone-400 font-normal">— optional</span>
           </label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 font-body text-stone-400 text-sm">₨</span>

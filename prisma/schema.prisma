@@ -16,7 +16,7 @@ model Apartment {
   type        String           // e.g. "1 Bedroom", "2 Bedroom", "Studio"
   view        String           // e.g. "Margalla View", "City View", "Garden View"
   coverId     String?          // ID of the cover ApartmentImage
-  price       Int?             // Monthly price in PKR (optional)
+  price       Int?             // Night price in PKR (optional)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   images      ApartmentImage[]
