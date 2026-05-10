@@ -98,7 +98,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
         {/* Price */}
         {formattedPrice && (
           <p className="font-body text-sm font-medium text-emerald-700 mb-3">
-            {formattedPrice} <span className="text-stone-400 font-normal">/ month</span>
+            {formattedPrice} <span className="text-stone-400 font-normal">/ night</span>
           </p>
         )}
 
