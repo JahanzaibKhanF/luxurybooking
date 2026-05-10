@@ -46,18 +46,18 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-3">
               <li>
-                <a href="tel:+923001234567" className="font-body text-stone-400 text-sm hover:text-white transition-colors">
-                  +92 300 1234567
+                <a href="tel:+923125793832" className="font-body text-stone-400 text-sm hover:text-white transition-colors">
+                  +92 3125793832
                 </a>
               </li>
               <li>
                 <a href="mailto:info@centaurusapartments.com" className="font-body text-stone-400 text-sm hover:text-white transition-colors">
-                  info@centaurusapartments.com
+                  centaurusluxuryliving@gmail.com
                 </a>
               </li>
               <li>
                 <p className="font-body text-stone-400 text-sm">
-                  The Centaurus, F-8 Markaz,<br />Islamabad, Pakistan
+                  The Centaurus, F-8/4,<br />Islamabad, Pakistan
                 </p>
               </li>
             </ul>
@@ -66,7 +66,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-stone-600 text-xs">
-            © {new Date().getFullYear()} Centaurus Apartments. All rights reserved.
+            © {new Date().getFullYear()} Centaurus luxury living. All rights reserved.
           </p>
           <Link
             href="/admin"
