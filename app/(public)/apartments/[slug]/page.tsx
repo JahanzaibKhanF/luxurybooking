@@ -14,20 +14,15 @@ interface Props {
   params: { slug: string };
 }
 
-export function titleToSlug(title: string) {
+// These are internal helpers only — NOT exported (Next.js forbids extra exports from page files)
+function titleToSlug(title: string) {
   return title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
 }
 
-export function buildApartmentHref(id: string, title: string) {
+function buildApartmentHref(id: string, title: string) {
   return `/apartments/${id}-${titleToSlug(title)}`;
 }
 
-/**
- * Slug format: "<cuid>-<title-slug>"
- * cuid = starts with 'c', exactly 25 chars.
- * We extract the cuid from the beginning of the slug.
- * If slug is bare cuid (old link), we redirect to the full slug.
- */
 function extractIdFromSlug(slug: string): string {
   const match = slug.match(/^(c[a-z0-9]{24})/);
   if (match) return match[1];
@@ -89,7 +84,7 @@ export default async function ApartmentDetailPage({ params }: Props) {
 
   if (!apartment) notFound();
 
-  // If someone visits the old bare-id URL, redirect to the clean slug URL
+  // Redirect old bare-cuid URLs to the clean slug URL
   if (isBareCuid(params.slug)) {
     redirect(buildApartmentHref(apartment.id, apartment.title));
   }
