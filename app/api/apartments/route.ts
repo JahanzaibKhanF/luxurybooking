@@ -18,19 +18,19 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { title, description, type, view, images, coverPublicId } = body;
+  const { title, description, type, view, price, images, coverPublicId } = body;
 
   if (!title || !description || !type || !view) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
-  // Create apartment with images
   const apartment = await prisma.apartment.create({
     data: {
       title,
       description,
       type,
       view,
+      price: price ?? null,
       coverId: null,
       images: {
         create: (images ?? []).map((img: { url: string; publicId: string }) => ({
@@ -42,7 +42,6 @@ export async function POST(req: NextRequest) {
     include: { images: true },
   });
 
-  // Resolve coverId from publicId (or default to first image)
   const coverImg = coverPublicId
     ? apartment.images.find((i) => i.publicId === coverPublicId)
     : apartment.images[0];
@@ -55,7 +54,6 @@ export async function POST(req: NextRequest) {
     apartment.coverId = coverImg.id;
   }
 
-  // Revalidate public pages so new apartment shows immediately
   revalidatePath('/');
   revalidatePath('/apartments');
 

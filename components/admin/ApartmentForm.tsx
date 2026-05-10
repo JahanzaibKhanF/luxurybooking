@@ -23,6 +23,7 @@ export default function ApartmentForm({ mode, apartment }: Props) {
     description: apartment?.description ?? '',
     type:        apartment?.type ?? TYPES[1],
     view:        apartment?.view ?? VIEWS[0],
+    price:       (apartment as any)?.price?.toString() ?? '',
   });
 
   const existingImages: UploadedImage[] = (apartment?.images ?? []).map((img) => ({
@@ -49,7 +50,6 @@ export default function ApartmentForm({ mode, apartment }: Props) {
     setLoading(true);
 
     try {
-      // For edit: separate existing vs new images
       const existingIds     = new Set(existingImages.map((i) => i.publicId));
       const newImages       = images.filter((i) => !existingIds.has(i.publicId));
       const keptPublicIds   = new Set(images.map((i) => i.publicId));
@@ -57,20 +57,29 @@ export default function ApartmentForm({ mode, apartment }: Props) {
         .filter((i) => !keptPublicIds.has(i.publicId))
         .map((i) => i.id!);
 
-      // Find coverId by matching publicId to image id
       const coverImageId = images.find((i) => i.publicId === coverId)?.id
         ?? apartment?.images.find((i) => i.publicId === coverId)?.id
         ?? null;
 
+      const priceValue = form.price.trim() ? parseInt(form.price.trim(), 10) : null;
+
       const payload =
         mode === 'create'
           ? {
-              ...form,
+              title: form.title,
+              description: form.description,
+              type: form.type,
+              view: form.view,
+              price: priceValue,
               images: images.map((i) => ({ url: i.url, publicId: i.publicId })),
               coverPublicId: coverId || images[0]?.publicId || null,
             }
           : {
-              ...form,
+              title: form.title,
+              description: form.description,
+              type: form.type,
+              view: form.view,
+              price: priceValue,
               coverId: coverImageId,
               newImages: newImages.map((i) => ({ url: i.url, publicId: i.publicId })),
               removeImageIds,
@@ -100,7 +109,7 @@ export default function ApartmentForm({ mode, apartment }: Props) {
     }
   }
 
-  function field(key: keyof typeof form, label: string) {
+  function textField(key: keyof typeof form, label: string) {
     return (
       <div>
         <label className="block font-body text-sm text-stone-700 mb-2">{label}</label>
@@ -129,8 +138,8 @@ export default function ApartmentForm({ mode, apartment }: Props) {
         <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider">
           Basic Information
         </h2>
-        {field('title', 'Title')}
-        {field('description', 'Description')}
+        {textField('title', 'Title')}
+        {textField('description', 'Description')}
 
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -153,6 +162,26 @@ export default function ApartmentForm({ mode, apartment }: Props) {
               {VIEWS.map((v) => <option key={v}>{v}</option>)}
             </select>
           </div>
+        </div>
+
+        {/* Price */}
+        <div>
+          <label className="block font-body text-sm text-stone-700 mb-2">
+            Monthly Price (PKR) <span className="text-stone-400 font-normal">— optional</span>
+          </label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 font-body text-stone-400 text-sm">₨</span>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+              placeholder="e.g. 150000"
+              className="w-full border border-stone-200 rounded-xl pl-8 pr-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
+            />
+          </div>
+          <p className="font-body text-xs text-stone-400 mt-1">Leave blank to hide price from listing</p>
         </div>
       </div>
 

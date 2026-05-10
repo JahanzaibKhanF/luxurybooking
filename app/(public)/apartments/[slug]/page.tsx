@@ -1,5 +1,5 @@
 // app/(public)/apartments/[slug]/page.tsx
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import ContactSection from '@/components/public/ContactSection';
@@ -14,23 +14,28 @@ interface Props {
   params: { slug: string };
 }
 
-// slug format: "id-title-words-here"
-// The id is a cuid: starts with 'c' and is 25 chars long.
-// We extract id as everything up to and including the first 25-char cuid segment.
-function extractIdFromSlug(slug: string): string {
-  // cuid pattern: starts with 'c', 25 chars total
-  const match = slug.match(/^(c[a-z0-9]{24})/);
-  if (match) return match[1];
-  // fallback: treat whole thing as id (backwards compat)
-  return slug;
-}
-
 export function titleToSlug(title: string) {
   return title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
 }
 
 export function buildApartmentHref(id: string, title: string) {
   return `/apartments/${id}-${titleToSlug(title)}`;
+}
+
+/**
+ * Slug format: "<cuid>-<title-slug>"
+ * cuid = starts with 'c', exactly 25 chars.
+ * We extract the cuid from the beginning of the slug.
+ * If slug is bare cuid (old link), we redirect to the full slug.
+ */
+function extractIdFromSlug(slug: string): string {
+  const match = slug.match(/^(c[a-z0-9]{24})/);
+  if (match) return match[1];
+  return slug;
+}
+
+function isBareCuid(slug: string): boolean {
+  return /^c[a-z0-9]{24}$/.test(slug);
 }
 
 async function getApartment(slug: string) {
@@ -67,7 +72,7 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-function formatPrice(price: number | null) {
+function formatPrice(price: number | null | undefined) {
   if (!price) return null;
   return new Intl.NumberFormat('en-PK', {
     style: 'currency',
@@ -84,8 +89,13 @@ export default async function ApartmentDetailPage({ params }: Props) {
 
   if (!apartment) notFound();
 
+  // If someone visits the old bare-id URL, redirect to the clean slug URL
+  if (isBareCuid(params.slug)) {
+    redirect(buildApartmentHref(apartment.id, apartment.title));
+  }
+
   const slug = titleToSlug(apartment.title);
-  const formattedPrice = formatPrice(apartment.price);
+  const formattedPrice = formatPrice((apartment as any).price);
 
   return (
     <div className="min-h-screen">
@@ -121,8 +131,7 @@ export default async function ApartmentDetailPage({ params }: Props) {
               )}
             </div>
 
-            <h1 className="font-display text-4xl md:text-5xl text-stone-900 mb-2 leading-tight">{apartment.title}</h1>
-            <p className="font-body text-xs text-stone-400 mb-6">centaurus.com/apartments/{apartment.id}-{slug}</p>
+            <h1 className="font-display text-4xl md:text-5xl text-stone-900 mb-6 leading-tight">{apartment.title}</h1>
             <div className="w-12 h-px bg-gold-400 mb-8" />
             <p className="font-body text-stone-600 leading-relaxed text-base whitespace-pre-wrap">{apartment.description}</p>
 

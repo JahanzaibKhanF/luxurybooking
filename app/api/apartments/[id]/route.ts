@@ -22,9 +22,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json();
-  const { title, description, type, view, coverId, newImages, removeImageIds } = body;
+  const { title, description, type, view, price, coverId, newImages, removeImageIds } = body;
 
-  // Delete removed images from Cloudinary
   if (removeImageIds?.length) {
     const toRemove = await prisma.apartmentImage.findMany({
       where: { id: { in: removeImageIds } },
@@ -33,7 +32,6 @@ export async function PUT(req: NextRequest, { params }: Params) {
     await prisma.apartmentImage.deleteMany({ where: { id: { in: removeImageIds } } });
   }
 
-  // Add new images
   const apartment = await prisma.apartment.update({
     where: { id: params.id },
     data: {
@@ -41,6 +39,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
       description,
       type,
       view,
+      price: price ?? null,
       coverId: coverId ?? null,
       images: newImages?.length
         ? {
@@ -54,7 +53,6 @@ export async function PUT(req: NextRequest, { params }: Params) {
     include: { images: true },
   });
 
-  // Revalidate public pages so edits show immediately
   revalidatePath('/');
   revalidatePath('/apartments');
   revalidatePath(`/apartments/${params.id}`);
@@ -67,7 +65,6 @@ export async function DELETE(_: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  // Delete all images from Cloudinary first
   const images = await prisma.apartmentImage.findMany({
     where: { apartmentId: params.id },
   });
@@ -75,7 +72,6 @@ export async function DELETE(_: NextRequest, { params }: Params) {
 
   await prisma.apartment.delete({ where: { id: params.id } });
 
-  // Revalidate public pages so deletion shows immediately
   revalidatePath('/');
   revalidatePath('/apartments');
 

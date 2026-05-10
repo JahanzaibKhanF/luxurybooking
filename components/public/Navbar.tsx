@@ -10,7 +10,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    // Check initial scroll position too (e.g. on page refresh with scroll)
     const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll(); // run immediately
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -30,19 +32,19 @@ export default function Navbar() {
           <Link href="/" className="flex flex-col leading-none">
             <span
               className={clsx(
-                'font-display text-2xl md:text-3xl transition-colors',
-                scrolled ? 'text-stone-900' : 'text-white'
+                'font-display text-2xl md:text-3xl transition-colors duration-300',
+                scrolled ? 'text-stone-900' : 'text-white drop-shadow-sm'
               )}
             >
               Centaurus
             </span>
             <span
               className={clsx(
-                'font-body text-[10px] tracking-[0.3em] uppercase transition-colors',
+                'font-body text-[10px] tracking-[0.3em] uppercase transition-colors duration-300',
                 scrolled ? 'text-gold-400' : 'text-gold-300'
               )}
             >
-              Apartments
+              Luxury Living
             </span>
           </Link>
 
@@ -56,8 +58,8 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={clsx(
-                  'font-body text-sm tracking-wide transition-colors',
-                  scrolled ? 'text-stone-600 hover:text-stone-900' : 'text-white/80 hover:text-white'
+                  'font-body text-sm tracking-wide transition-colors duration-300',
+                  scrolled ? 'text-stone-600 hover:text-stone-900' : 'text-white/90 hover:text-white drop-shadow-sm'
                 )}
               >
                 {item.label}
@@ -66,10 +68,10 @@ export default function Navbar() {
             <a
               href="tel:+923001234567"
               className={clsx(
-                'font-body text-sm px-5 py-2.5 rounded-full border transition-all',
+                'font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-300',
                 scrolled
                   ? 'border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white'
-                  : 'border-white text-white hover:bg-white hover:text-stone-900'
+                  : 'border-white/80 text-white hover:bg-white hover:text-stone-900'
               )}
             >
               Contact Us
@@ -82,9 +84,9 @@ export default function Navbar() {
             className="md:hidden p-2"
             aria-label="Toggle menu"
           >
-            <div className={clsx('w-5 h-0.5 mb-1.5 transition-all', scrolled ? 'bg-stone-900' : 'bg-white')} />
-            <div className={clsx('w-5 h-0.5 mb-1.5 transition-all', scrolled ? 'bg-stone-900' : 'bg-white')} />
-            <div className={clsx('w-5 h-0.5 transition-all', scrolled ? 'bg-stone-900' : 'bg-white')} />
+            <div className={clsx('w-5 h-0.5 mb-1.5 transition-all duration-300', scrolled ? 'bg-stone-900' : 'bg-white')} />
+            <div className={clsx('w-5 h-0.5 mb-1.5 transition-all duration-300', scrolled ? 'bg-stone-900' : 'bg-white')} />
+            <div className={clsx('w-5 h-0.5 transition-all duration-300', scrolled ? 'bg-stone-900' : 'bg-white')} />
           </button>
         </div>
 

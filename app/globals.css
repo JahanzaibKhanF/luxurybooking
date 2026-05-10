@@ -59,13 +59,15 @@ body {
 @media (max-width: 768px) {
   .gallery-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto;
+    grid-template-rows: 300px;
     height: auto;
+    gap: 0;
   }
   .gallery-grid .main-image {
     grid-row: auto;
-    height: 280px;
+    height: 300px;
   }
+  /* Side thumbnails hidden on mobile — handled in JSX with hidden md:block */
 }
 
 /* ─── Admin layout ─── */
