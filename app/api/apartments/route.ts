@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { title, description, type, view, images, coverPublicId } = body;
+  const { title, description, type, view, price, images, coverPublicId } = body;
 
   if (!title || !description || !type || !view) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       description,
       type,
       view,
+      price: price ? parseInt(price, 10) : null,
       coverId: null,
       images: {
         create: (images ?? []).map((img: { url: string; publicId: string }) => ({

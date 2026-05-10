@@ -22,7 +22,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json();
-  const { title, description, type, view, coverId, newImages, removeImageIds } = body;
+  const { title, description, type, view, price, coverId, newImages, removeImageIds } = body;
 
   // Delete removed images from Cloudinary
   if (removeImageIds?.length) {
@@ -41,6 +41,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
       description,
       type,
       view,
+      price: price !== undefined ? (price ? parseInt(price, 10) : null) : undefined,
       coverId: coverId ?? null,
       images: newImages?.length
         ? {
@@ -56,8 +57,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
   // Revalidate public pages so edits show immediately
   revalidatePath('/');
-  revalidatePath('/apartments');
-  revalidatePath(`/apartments/${params.id}`);
+  revalidatePath('/apartments', 'layout');
 
   return NextResponse.json(apartment);
 }
