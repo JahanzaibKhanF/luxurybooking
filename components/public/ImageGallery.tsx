@@ -1,7 +1,6 @@
-import { Building2 } from 'lucide-react';
-'use client';
 // components/public/ImageGallery.tsx
-
+'use client';
+import { Building2 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import type { ApartmentImage } from '@prisma/client';
