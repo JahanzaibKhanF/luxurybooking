@@ -13,9 +13,8 @@ model Apartment {
   id          String           @id @default(cuid())
   title       String
   description String
-  type        String           // e.g. "1 Bedroom", "2 Bedroom", "Studio", "Duplex"
+  type        String           // e.g. "1 Bedroom", "2 Bedroom", "Studio"
   view        String           // e.g. "Margalla View", "City View", "Garden View"
-  price       Int?             // Price in PKR (optional)
   coverId     String?          // ID of the cover ApartmentImage
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt

@@ -16,6 +16,7 @@ const VIEW_ICONS: Record<string, React.ReactNode> = {
   'Pool View': <Waves className="w-4 h-4" />,
 };
 
+// Convert title to a readable slug for display (URL stays as id)
 function titleToSlug(title: string) {
   return title
     .toLowerCase()
@@ -24,27 +25,13 @@ function titleToSlug(title: string) {
     .replace(/\s+/g, '-');
 }
 
-function buildHref(id: string, title: string) {
-  return `/apartments/${id}-${titleToSlug(title)}`;
-}
-
-function formatPrice(price: number | null) {
-  if (!price) return null;
-  return new Intl.NumberFormat('en-PK', {
-    style: 'currency',
-    currency: 'PKR',
-    maximumFractionDigits: 0,
-  }).format(price);
-}
-
 export default function ApartmentCard({ apartment, index }: Props) {
   const cover =
     apartment.images.find((img) => img.id === apartment.coverId) ??
     apartment.images[0];
 
   const viewIcon = VIEW_ICONS[apartment.view] ?? <Sunset className="w-4 h-4" />;
-  const href = buildHref(apartment.id, apartment.title);
-  const formattedPrice = formatPrice(apartment.price);
+  const href = `/apartments/${apartment.id}`;
 
   return (
     <div
@@ -93,19 +80,15 @@ export default function ApartmentCard({ apartment, index }: Props) {
           </h3>
         </Link>
 
-        <div className="flex items-center gap-1.5 font-body text-sm text-stone-500 mb-3">
+        {/* Pretty URL slug shown as hint */}
+        <p className="font-body text-xs text-stone-400 mb-3 truncate">
+          /apartments/{titleToSlug(apartment.title)}
+        </p>
+
+        <div className="flex items-center gap-1.5 font-body text-sm text-stone-500 mb-5">
           <span className="text-stone-400">{viewIcon}</span>
           <span>{apartment.view}</span>
         </div>
-
-        {/* Price */}
-        {formattedPrice ? (
-          <p className="font-body text-sm font-semibold text-emerald-700 mb-4">
-            {formattedPrice} <span className="font-normal text-stone-400">/ month</span>
-          </p>
-        ) : (
-          <p className="font-body text-xs text-stone-400 mb-4">Price on request</p>
-        )}
 
         {/* Book Now button */}
         <div className="mt-auto">

@@ -1,5 +1,5 @@
-'use client';
 import { Building2 } from 'lucide-react';
+'use client';
 // components/public/ImageGallery.tsx
 
 import { useState, useEffect, useCallback } from 'react';
