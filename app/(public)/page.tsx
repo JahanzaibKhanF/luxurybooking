@@ -58,7 +58,7 @@ export default async function HomePage() {
             Our Collection
           </p>
           <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
-            Curated Residences
+            Centaurus luxury Living
           </h2>
           <div className="w-16 h-px bg-gold-400 mx-auto mt-5" />
           <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
