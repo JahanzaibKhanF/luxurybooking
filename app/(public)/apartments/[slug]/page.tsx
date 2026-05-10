@@ -94,6 +94,19 @@ export default async function ApartmentDetailPage({ params }: Props) {
 
   return (
     <div className="min-h-screen">
+      {/* Back button */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <Link
+          href="/#apartments"
+          className="inline-flex items-center gap-2 font-body text-sm text-stone-500 hover:text-stone-900 transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Apartments
+        </Link>
+      </div>
+
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
         <nav className="flex items-center gap-2 text-sm font-body text-stone-500" aria-label="Breadcrumb">
@@ -121,7 +134,7 @@ export default async function ApartmentDetailPage({ params }: Props) {
               <span className="px-3 py-1 bg-gold-100 text-gold-500 rounded-full text-sm font-body">{apartment.view}</span>
               {formattedPrice && (
                 <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm font-body font-medium">
-                  {formattedPrice} / month
+                  {formattedPrice} / night
                 </span>
               )}
             </div>
