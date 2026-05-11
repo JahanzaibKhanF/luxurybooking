@@ -54,16 +54,16 @@ export default async function HomePage() {
       <section id="apartments" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
         {/* Section header */}
         <div className="text-center mb-14">
-          <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
-            Our Collection
-          </p>
+         
           <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
-            Curated Residences
+            Centaurus Luxury Living
           </h2>
           <div className="w-16 h-px bg-gold-400 mx-auto mt-5" />
           <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
             Each apartment at Centaurus has been thoughtfully appointed to deliver
             an unparalleled experience of comfort and elegance.
+          </p> <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mb-3">
+            Our Collection
           </p>
         </div>
 
