@@ -66,7 +66,7 @@ export default function Navbar() {
               </Link>
             ))}
             <a
-              href="tel:+923001234567"
+              href="tel:+923135793832"
               className={clsx(
                 'font-body text-sm px-5 py-2.5 rounded-full border transition-all duration-300',
                 scrolled
@@ -99,7 +99,7 @@ export default function Navbar() {
             <Link href="/#apartments" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>
               Apartments
             </Link>
-            <a href="tel:+923001234567" className="font-body text-stone-900 font-medium py-2">
+            <a href="tel:+923135793832" className="font-body text-stone-900 font-medium py-2">
               Contact Us
             </a>
           </div>
