@@ -54,8 +54,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
   });
 
   revalidatePath('/');
-  revalidatePath('/apartments');
-  revalidatePath(`/apartments/${params.id}`);
+  // FIX: revalidate all apartment detail pages (was using wrong path before)
+  revalidatePath('/apartments/[slug]', 'page');
 
   return NextResponse.json(apartment);
 }
@@ -73,7 +73,8 @@ export async function DELETE(_: NextRequest, { params }: Params) {
   await prisma.apartment.delete({ where: { id: params.id } });
 
   revalidatePath('/');
-  revalidatePath('/apartments');
+  // FIX: revalidate all apartment detail pages
+  revalidatePath('/apartments/[slug]', 'page');
 
   return NextResponse.json({ ok: true });
 }
