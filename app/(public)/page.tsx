@@ -14,7 +14,7 @@ export const metadata = {
     title: 'Centaurus Luxury Apartments – Islamabad',
     description:
       'Premium furnished apartments in the heart of Islamabad with breathtaking Margalla views.',
-    url: 'https://yoursite.com', // ← replace with your real domain
+    url: 'https://centaurusluxuryliving.com', 
     type: 'website',
   },
 };
