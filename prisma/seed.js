@@ -19,7 +19,7 @@ async function main() {
     update: {},
     create: {
       key: 'contact_phone',
-      value: '+92 300 1234567',
+      value: '+92 313 5793832',
     },
   });
 
@@ -28,7 +28,7 @@ async function main() {
     update: {},
     create: {
       key: 'contact_email',
-      value: 'info@centaurusapartments.com',
+      value: 'centaurusluxuryliving@gmail.com',
     },
   });
 
