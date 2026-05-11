@@ -46,8 +46,8 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-3">
               <li>
-                <a href="tel:+923135793832" className="font-body text-stone-400 text-sm hover:text-white transition-colors">
-                  +92 313 5793832
+                <a href="tel:+923125793832" className="font-body text-stone-400 text-sm hover:text-white transition-colors">
+                  +92 312 5793832
                 </a>
               </li>
               <li>
