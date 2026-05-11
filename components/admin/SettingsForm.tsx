@@ -16,9 +16,11 @@ interface Props {
   phone: string;
   email: string;
   terms: string;
+  homeHeading: string;
+  homeSubtext: string;
+  homeBadge: string;
 }
 
-// Silently delete a publicId from Cloudinary
 async function deleteFromCloudinary(publicId: string) {
   try {
     await fetch('/api/upload', {
@@ -31,11 +33,22 @@ async function deleteFromCloudinary(publicId: string) {
   }
 }
 
-export default function SettingsForm({ heroImages: initial, phone: initPhone, email: initEmail, terms: initTerms }: Props) {
+export default function SettingsForm({
+  heroImages: initial,
+  phone: initPhone,
+  email: initEmail,
+  terms: initTerms,
+  homeHeading: initHeading,
+  homeSubtext: initSubtext,
+  homeBadge: initBadge,
+}: Props) {
   const [heroImages, setHeroImages] = useState<HeroImage[]>(initial);
   const [phone, setPhone]           = useState(initPhone);
   const [email, setEmail]           = useState(initEmail);
   const [terms, setTerms]           = useState(initTerms);
+  const [homeHeading, setHomeHeading] = useState(initHeading);
+  const [homeSubtext, setHomeSubtext] = useState(initSubtext);
+  const [homeBadge, setHomeBadge]     = useState(initBadge);
   const [uploading, setUploading]   = useState(false);
   const [saving, setSaving]         = useState(false);
 
@@ -63,14 +76,11 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
     setHeroImages((prev) => [...prev, ...uploaded]);
     setUploading(false);
     if (uploaded.length) toast.success(`${uploaded.length} hero image(s) uploaded`);
-
-    // Reset input so the same file can be re-selected if needed
     e.target.value = '';
   }
 
   function removeHeroImage(publicId: string) {
     setHeroImages((prev) => prev.filter((i) => i.publicId !== publicId));
-    // Delete from Cloudinary immediately so it doesn't become an orphan
     deleteFromCloudinary(publicId);
   }
 
@@ -85,6 +95,9 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
           contact_phone: phone,
           contact_email: email,
           terms_and_conditions: terms,
+          home_heading: homeHeading,
+          home_subtext: homeSubtext,
+          home_badge: homeBadge,
         }),
       });
       if (!res.ok) throw new Error();
@@ -98,7 +111,68 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Hero Images */}
+
+      {/* ── Homepage Text ── */}
+      <div className="bg-white rounded-2xl p-6 border border-stone-100">
+        <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider mb-1">
+          Homepage Text
+        </h2>
+        <p className="font-body text-stone-400 text-sm mb-5">
+          Controls the heading, description, and label shown in the apartments section on the home page.
+        </p>
+
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className="block font-body text-sm text-stone-700 mb-2">
+              Section Heading
+            </label>
+            <input
+              type="text"
+              value={homeHeading}
+              onChange={(e) => setHomeHeading(e.target.value)}
+              className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
+              placeholder="Centaurus Luxury Living"
+            />
+            <p className="font-body text-xs text-stone-400 mt-1">
+              The large heading above the apartment cards.
+            </p>
+          </div>
+
+          <div>
+            <label className="block font-body text-sm text-stone-700 mb-2">
+              Section Description
+            </label>
+            <textarea
+              value={homeSubtext}
+              onChange={(e) => setHomeSubtext(e.target.value)}
+              rows={3}
+              className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
+              placeholder="Each apartment at Centaurus has been thoughtfully appointed…"
+            />
+            <p className="font-body text-xs text-stone-400 mt-1">
+              The paragraph below the heading.
+            </p>
+          </div>
+
+          <div>
+            <label className="block font-body text-sm text-stone-700 mb-2">
+              Collection Label
+            </label>
+            <input
+              type="text"
+              value={homeBadge}
+              onChange={(e) => setHomeBadge(e.target.value)}
+              className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
+              placeholder="Our Collection"
+            />
+            <p className="font-body text-xs text-stone-400 mt-1">
+              The small gold uppercase label shown below the description (e.g. "Our Collection").
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Hero Images ── */}
       <div className="bg-white rounded-2xl p-6 border border-stone-100">
         <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider mb-4">
           Hero Slider Images
@@ -107,7 +181,6 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
           These images appear in the homepage hero slider. Ideal size: 1920×1080px.
         </p>
 
-        {/* Upload */}
         <label className="flex items-center gap-3 border-2 border-dashed border-stone-200 rounded-xl p-5 cursor-pointer hover:border-stone-400 hover:bg-stone-50 transition mb-4">
           <input
             type="file"
@@ -123,7 +196,6 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
           </span>
         </label>
 
-        {/* Preview grid */}
         {heroImages.length === 0 ? (
           <p className="font-body text-stone-400 text-sm text-center py-4">
             No hero images yet. Upload some above.
@@ -146,7 +218,7 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
         )}
       </div>
 
-      {/* Contact Info */}
+      {/* ── Contact Info ── */}
       <div className="bg-white rounded-2xl p-6 border border-stone-100">
         <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider mb-4">
           Contact Information
@@ -176,24 +248,24 @@ export default function SettingsForm({ heroImages: initial, phone: initPhone, em
         </div>
       </div>
 
-      {/* Terms & Conditions */}
+      {/* ── Terms & Conditions ── */}
       <div className="bg-white rounded-2xl p-6 border border-stone-100">
         <h2 className="font-body font-medium text-stone-900 text-sm uppercase tracking-wider mb-1">
           Terms &amp; Conditions
         </h2>
         <p className="font-body text-stone-400 text-sm mb-4">
-          These terms will be shown to guests when they make a booking request. Use plain text or line breaks for formatting.
+          Shown to guests when they make a booking request.
         </p>
         <textarea
           value={terms}
           onChange={(e) => setTerms(e.target.value)}
           rows={10}
           className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
-          placeholder={"1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.\n3. No smoking inside the apartment.\n4. Pets are not allowed.\n5. A security deposit may be required upon arrival."}
+          placeholder={'1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.'}
         />
       </div>
 
-      {/* Save */}
+      {/* ── Save ── */}
       <div>
         <button
           onClick={handleSave}
