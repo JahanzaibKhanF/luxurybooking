@@ -19,7 +19,7 @@ async function main() {
     update: {},
     create: {
       key: 'contact_phone',
-      value: '+92 313 5793832',
+      value: '+92 312 5793832',
     },
   });
 
