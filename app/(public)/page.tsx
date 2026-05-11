@@ -14,7 +14,7 @@ export const metadata = {
     title: 'Centaurus Luxury Apartments – Islamabad',
     description:
       'Premium furnished apartments in the heart of Islamabad with breathtaking Margalla views.',
-    url: 'https://centaurusluxuryliving.com', 
+    url: 'https://centaurusluxuryliving.com',
     type: 'website',
   },
 };
@@ -39,10 +39,24 @@ async function getApartments() {
   });
 }
 
+async function getHomeText() {
+  const [heading, subtext, badge] = await Promise.all([
+    prisma.setting.findUnique({ where: { key: 'home_heading' } }),
+    prisma.setting.findUnique({ where: { key: 'home_subtext' } }),
+    prisma.setting.findUnique({ where: { key: 'home_badge' } }),
+  ]);
+  return {
+    heading: heading?.value ?? 'Centaurus Luxury Living',
+    subtext: subtext?.value ?? 'Each apartment at Centaurus has been thoughtfully appointed to deliver an unparalleled experience of comfort and elegance.',
+    badge: badge?.value ?? 'Our Collection',
+  };
+}
+
 export default async function HomePage() {
-  const [heroImages, apartments] = await Promise.all([
+  const [heroImages, apartments, homeText] = await Promise.all([
     getHeroImages(),
     getApartments(),
+    getHomeText(),
   ]);
 
   return (
@@ -52,20 +66,19 @@ export default async function HomePage() {
 
       {/* Apartments Section */}
       <section id="apartments" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
-    {/* Section header */}
-<div className="text-center mb-14">
-  <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
-    Centaurus Luxury Living
-  </h2>
-  <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
-    Each apartment at Centaurus has been thoughtfully appointed to deliver
-    an unparalleled experience of comfort and elegance.
-  </p>
-  <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mt-5">
-    Our Collection
-  </p>
-  <div className="w-16 h-px bg-gold-400 mx-auto mt-3" />
-</div>
+        {/* Section header */}
+        <div className="text-center mb-14">
+          <h2 className="font-display text-4xl md:text-5xl text-stone-900 leading-tight">
+            {homeText.heading}
+          </h2>
+          <p className="font-body text-stone-500 mt-5 max-w-xl mx-auto leading-relaxed">
+            {homeText.subtext}
+          </p>
+          <p className="text-gold-400 font-body text-sm tracking-[0.3em] uppercase mt-5">
+            {homeText.badge}
+          </p>
+          <div className="w-16 h-px bg-gold-400 mx-auto mt-3" />
+        </div>
 
         {/* Grid */}
         {apartments.length === 0 ? (
