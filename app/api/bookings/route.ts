@@ -1,23 +1,7 @@
 // app/api/bookings/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-
-const SESSION_COOKIE = 'admin_session';
-const SESSION_VALUE  = 'authenticated';
-
-function isAuthed(req: NextRequest): boolean {
-  const cookieHeader = req.headers.get('cookie') ?? '';
-  const cookies = Object.fromEntries(
-    cookieHeader
-      .split(';')
-      .filter(Boolean)
-      .map((c) => {
-        const eqIdx = c.indexOf('=');
-        return [c.slice(0, eqIdx).trim(), decodeURIComponent(c.slice(eqIdx + 1).trim())];
-      })
-  );
-  return cookies[SESSION_COOKIE] === SESSION_VALUE;
-}
+import { isAuthenticated } from '@/lib/auth';
 
 // POST /api/bookings — public, guest submits a booking request
 export async function POST(req: NextRequest) {
@@ -27,6 +11,11 @@ export async function POST(req: NextRequest) {
 
     if (!apartmentId || !guestName || !guestPhone) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Basic length guards so nobody can send huge strings to the DB
+    if (guestName.length > 100 || guestPhone.length > 30 || (message && message.length > 2000)) {
+      return NextResponse.json({ error: 'Input too long' }, { status: 400 });
     }
 
     const booking = await prisma.bookingRequest.create({
@@ -50,9 +39,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET /api/bookings — admin only, fetch all requests
-export async function GET(req: NextRequest) {
-  if (!isAuthed(req)) {
+// GET /api/bookings — admin only
+export async function GET() {
+  if (!isAuthenticated()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -65,7 +54,7 @@ export async function GET(req: NextRequest) {
 
 // PATCH /api/bookings — admin only, update status
 export async function PATCH(req: NextRequest) {
-  if (!isAuthed(req)) {
+  if (!isAuthenticated()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -80,9 +69,9 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json(updated);
 }
 
-// DELETE /api/bookings — admin only, delete a booking
+// DELETE /api/bookings — admin only
 export async function DELETE(req: NextRequest) {
-  if (!isAuthed(req)) {
+  if (!isAuthenticated()) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
