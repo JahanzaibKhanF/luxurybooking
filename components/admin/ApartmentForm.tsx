@@ -1,7 +1,7 @@
 // components/admin/ApartmentForm.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import ImageUploader, { UploadedImage } from './ImageUploader';
@@ -39,6 +39,45 @@ export default function ApartmentForm({ mode, apartment }: Props) {
       : (existingImages[0]?.publicId ?? '')
   );
   const [loading, setLoading] = useState(false);
+
+  // Track uploaded-but-not-yet-saved images so we can delete them from
+  // Cloudinary if the user leaves without submitting (refresh, navigate away, cancel).
+  const unsavedPublicIds = useRef<Set<string>>(new Set());
+
+  // Keep the ref in sync whenever images state changes
+  useEffect(() => {
+    const existingPublicIds = new Set(existingImages.map((i) => i.publicId));
+    unsavedPublicIds.current = new Set(
+      images
+        .filter((img) => !existingPublicIds.has(img.publicId) && !img.id)
+        .map((img) => img.publicId)
+    );
+  }, [images]);
+
+  // On unmount (navigate away, cancel), delete unsaved images from Cloudinary
+  useEffect(() => {
+    return () => {
+      unsavedPublicIds.current.forEach((publicId) => {
+        // keepalive: true lets the request survive even if the tab is closing
+        fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ publicId }),
+          keepalive: true,
+        }).catch(() => {/* silently ignore */});
+      });
+    };
+  }, []);
+
+  // Warn user before closing tab / refreshing if there are unsaved uploaded images
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (unsavedPublicIds.current.size === 0) return;
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -100,6 +139,9 @@ export default function ApartmentForm({ mode, apartment }: Props) {
       }
 
       toast.success(mode === 'create' ? 'Apartment created!' : 'Apartment updated!');
+      // All images are now saved — clear the unsaved tracker so the
+      // unmount cleanup doesn't accidentally delete them from Cloudinary.
+      unsavedPublicIds.current.clear();
       router.push('/admin/apartments');
       router.refresh();
     } catch (err: any) {
