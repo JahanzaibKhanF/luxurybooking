@@ -26,6 +26,8 @@ export default function Footer() {
               {[
                 { href: '/', label: 'Home' },
                 { href: '/#apartments', label: 'Apartments' },
+                { href: '/about', label: 'About Us' },
+                { href: '/terms', label: 'Terms & Conditions' },
               ].map((item) => (
                 <li key={item.href}>
                   <Link

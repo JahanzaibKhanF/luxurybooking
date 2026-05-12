@@ -53,6 +53,8 @@ export default function Navbar() {
             {[
               { href: '/', label: 'Home' },
               { href: '/#apartments', label: 'Apartments' },
+              { href: '/about', label: 'About Us' },
+              { href: '/terms', label: 'Terms' },
             ].map((item) => (
               <Link
                 key={item.href}
@@ -98,6 +100,12 @@ export default function Navbar() {
             </Link>
             <Link href="/#apartments" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>
               Apartments
+            </Link>
+            <Link href="/about" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>
+              About Us
+            </Link>
+            <Link href="/terms" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>
+              Terms
             </Link>
             <a href="tel:+923125793832" className="font-body text-stone-900 font-medium py-2">
               Contact Us
