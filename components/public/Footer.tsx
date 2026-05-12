@@ -59,7 +59,7 @@ export default function Footer() {
               </li>
               <li>
                 <p className="font-body text-stone-400 text-sm">
-                  The Centaurus, F-8 Markaz,<br />Islamabad, Pakistan
+                  Apartment 1903, Tower 1, The Centaurus, Sector F-8,<br />Islamabad, Pakistan
                 </p>
               </li>
             </ul>
@@ -68,7 +68,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-stone-600 text-xs">
-            © {new Date().getFullYear()} Centaurus Apartments. All rights reserved.
+            © {new Date().getFullYear()} Centaurus Luxury Living. Managed by Ishtiaq Ali.
           </p>
           <Link
             href="/admin"
