@@ -29,7 +29,7 @@ export default function Footer() {
                 { href: '/#apartments', label: 'Apartments' },
                 { href: '/about', label: 'About Us' },
                 { href: '/terms', label: 'Terms & Conditions' },
-                { href: '/privacy', label: 'Privacy Policy' }, // Added for Google Ads Compliance
+                // { href: '/privacy', label: 'Privacy Policy' }, // Added for Google Ads Compliance
               ].map((item) => (
                 <li key={item.href}>
                   <Link
