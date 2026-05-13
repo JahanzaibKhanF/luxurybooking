@@ -15,22 +15,30 @@ interface HeroImage {
 }
 
 // ─── Page section types ────────────────────────────────────────────
-interface TwoColSection {
-  id: string; type: 'two-col'; badge: string; title: string; paragraphs: string[];
+// Single flexible interface avoids TypeScript discriminated-union spread errors.
+interface PageSection {
+  id: string;
+  type: string;
+  // two-col fields
+  badge?: string;
+  title?: string;
+  paragraphs?: string[];
+  // disclaimer / generic fields
+  body?: string;
+  // stats fields
+  stats?: { number: string; label: string }[];
+  // terms-section fields
+  number?: string;
+  iconPath?: string;
+  items?: string[];
 }
-interface DisclaimerSection {
-  id: string; type: 'disclaimer'; title: string; body: string;
-}
-interface StatsSection {
-  id: string; type: 'stats'; stats: { number: string; label: string }[];
-}
-interface TermsSection {
-  id: string; type: 'terms-section'; number: string; title: string; iconPath: string; items: string[];
-}
-interface GenericSection {
-  id: string; type: 'generic'; badge?: string; title?: string; body?: string;
-}
-type PageSection = TwoColSection | DisclaimerSection | StatsSection | TermsSection | GenericSection;
+
+// Convenience aliases (used only as local casts for readability — same underlying type)
+type TwoColSection   = PageSection & { type: 'two-col'; badge: string; title: string; paragraphs: string[] };
+type DisclaimerSection = PageSection & { type: 'disclaimer'; title: string; body: string };
+type StatsSection    = PageSection & { type: 'stats'; stats: { number: string; label: string }[] };
+type TermsSection    = PageSection & { type: 'terms-section'; number: string; title: string; iconPath: string; items: string[] };
+type GenericSection  = PageSection & { type: 'generic' };
 
 interface Props {
   heroImages: HeroImage[];
