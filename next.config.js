@@ -17,6 +17,10 @@ const nextConfig = {
       bodySizeLimit: '10mb',
     },
   },
+  // Expose site URL to both server and client for sitemap generation
+  env: {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://centaurusluxuryliving.com',
+  },
 };
 
 module.exports = nextConfig;

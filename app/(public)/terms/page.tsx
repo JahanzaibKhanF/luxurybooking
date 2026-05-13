@@ -1,5 +1,8 @@
 // app/(public)/terms/page.tsx
 import type { Metadata } from 'next';
+import { prisma } from '@/lib/prisma';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions | Centaurus Luxury Living',
@@ -7,13 +10,13 @@ export const metadata: Metadata = {
     'Read the booking rules, refund policy, and terms of service for Centaurus Luxury Living — premium short-term apartment stays in The Centaurus, Islamabad.',
 };
 
-const sections = [
+// Default sections shown before any admin edits
+const DEFAULT_SECTIONS = [
   {
+    id: 's1',
     number: '01',
     title: 'Booking & Identification',
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0" />
-    ),
+    iconPath: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0',
     items: [
       'All guests must present a Physical Original National ID Card or Passport at the time of check-in for building security and lobby entry.',
       'Digital copies or photos of identification are not accepted.',
@@ -21,11 +24,10 @@ const sections = [
     ],
   },
   {
+    id: 's2',
     number: '02',
     title: 'Property Rules',
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-    ),
+    iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
     items: [
       'Illegal activities, loud parties, or behaviour that disturbs other residents are strictly prohibited.',
       'Visitors are allowed only between 7:00 AM and 10:00 PM. No overnight visitors are permitted.',
@@ -33,23 +35,21 @@ const sections = [
     ],
   },
   {
+    id: 's3',
     number: '03',
     title: 'Refund & Cancellation Policy',
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-    ),
+    iconPath: 'M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6',
     items: [
       'Full Refund: If you cancel your booking at any time before check-in, we will provide a direct and full refund of your payment immediately.',
       'No Refund After Check-in: Once a guest has checked into the apartment, no refunds are provided for unused nights or early departures.',
-      'Refund Processing: Approved refunds are sent back to your original payment method (Bank Transfer, JazzCash, or Easypaisa) within 7 business days.',
+      'Refund Processing: Approved refunds are sent back to your original payment method within 7 business days.',
     ],
   },
   {
+    id: 's4',
     number: '04',
     title: 'Security Deposit',
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-    ),
+    iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
     items: [
       'A refundable security deposit may be required before check-in.',
       'The deposit is returned in full at check-out, provided there are no damages to the property.',
@@ -57,7 +57,17 @@ const sections = [
   },
 ];
 
-export default function TermsPage() {
+async function getTermsSections() {
+  try {
+    const setting = await prisma.setting.findUnique({ where: { key: 'page_sections_terms' } });
+    if (setting) return JSON.parse(setting.value);
+  } catch {}
+  return DEFAULT_SECTIONS;
+}
+
+export default async function TermsPage() {
+  const sections = await getTermsSections();
+
   return (
     <div className="bg-stone-50 min-h-screen">
       {/* ── Hero Banner ── */}
@@ -97,9 +107,9 @@ export default function TermsPage() {
 
       {/* ── Sections ── */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        {sections.map((sec) => (
+        {sections.map((sec: { id: string; number: string; title: string; iconPath: string; items: string[] }) => (
           <div
-            key={sec.number}
+            key={sec.id}
             className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm"
           >
             {/* Header */}
@@ -116,7 +126,7 @@ export default function TermsPage() {
                     stroke="currentColor"
                     strokeWidth={2}
                   >
-                    {sec.icon}
+                    <path strokeLinecap="round" strokeLinejoin="round" d={sec.iconPath} />
                   </svg>
                 </div>
                 <h2 className="font-display text-2xl md:text-3xl font-light text-stone-900">
@@ -127,12 +137,10 @@ export default function TermsPage() {
 
             {/* Items */}
             <ul className="px-8 py-6 space-y-4">
-              {sec.items.map((item, i) => (
+              {sec.items.map((item: string, i: number) => (
                 <li key={i} className="flex items-start gap-3">
                   <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-gold-400 flex-shrink-0" />
-                  <p className="font-body text-stone-600 text-sm leading-relaxed">
-                    {item}
-                  </p>
+                  <p className="font-body text-stone-600 text-sm leading-relaxed">{item}</p>
                 </li>
               ))}
             </ul>
