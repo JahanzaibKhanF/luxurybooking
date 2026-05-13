@@ -158,24 +158,27 @@ export default async function AboutPage() {
           }
 
           // Generic text section (custom sections added by admin)
+          const badge = sec.badge as string | undefined;
+          const title = sec.title as string | undefined;
+          const body = sec.body as string | undefined;
           return (
             <div key={sec.id as string}>
               {idx > 0 && <div className="border-t border-stone-200 mb-16" />}
               <div className="space-y-4">
-                {sec.badge && (
+                {badge ? (
                   <span className="font-body text-[10px] tracking-[0.35em] uppercase text-gold-500">
-                    {sec.badge as string}
+                    {badge}
                   </span>
-                )}
-                {sec.title && (
-                  <h2 className="font-display text-4xl font-light text-stone-900">{sec.title as string}</h2>
-                )}
-                {sec.body && (
+                ) : null}
+                {title ? (
+                  <h2 className="font-display text-4xl font-light text-stone-900">{title}</h2>
+                ) : null}
+                {body ? (
                   <p
                     className="font-body text-stone-600 text-base leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: sec.body as string }}
+                    dangerouslySetInnerHTML={{ __html: body }}
                   />
-                )}
+                ) : null}
               </div>
             </div>
           );
