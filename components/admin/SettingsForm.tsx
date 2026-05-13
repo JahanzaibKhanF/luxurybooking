@@ -472,9 +472,12 @@ export default function SettingsForm({
   const [termsSections, setTermsSections]   = useState<TermsSection[]>(initTermsSections as TermsSection[]);
   const [uploading, setUploading]           = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
+  const [uploadingLogo, setUploadingLogo]   = useState(false);
   const [faviconPreview, setFaviconPreview] = useState(initFaviconUrl);
+  const [logoUrl, setLogoUrl]               = useState('');
   const [saving, setSaving]                 = useState(false);
-  const [activeTab, setActiveTab]           = useState<'homepage' | 'pages' | 'branding' | 'contact' | 'seo'>('homepage');
+  const [activeTab, setActiveTab]           = useState<'homepage' | 'pages' | 'branding' | 'contact'>('homepage');
+  const [pagesSubTab, setPagesSubTab]       = useState<'about' | 'terms' | 'booking'>('about');
 
   // ── Hero upload ──────────────────────────────────────────────
   async function handleHeroUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -525,6 +528,26 @@ export default function SettingsForm({
     e.target.value = '';
   }
 
+  // ── Logo upload ──────────────────────────────────────────────
+  async function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingLogo(true);
+    try {
+      const base64 = await fileToBase64(file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base64, folder: 'centaurus/branding' }),
+      });
+      const data = await res.json();
+      setLogoUrl(data.url);
+      toast.success('Logo uploaded! Save settings to apply.');
+    } catch { toast.error('Failed to upload logo'); }
+    setUploadingLogo(false);
+    e.target.value = '';
+  }
+
   // ── Save ─────────────────────────────────────────────────────
   async function handleSave() {
     setSaving(true);
@@ -544,6 +567,7 @@ export default function SettingsForm({
             logo_text: logoText,
             logo_subtext: logoSubtext,
             favicon_url: faviconPreview,
+            logo_url: logoUrl,
           }),
         }),
         fetch('/api/page-sections', {
@@ -652,28 +676,55 @@ export default function SettingsForm({
       {/* ── PAGES TAB ── */}
       {activeTab === 'pages' && (
         <>
-          <SectionCard title="About Us Page — Sections">
-            <p className="font-body text-stone-400 text-sm mb-5">
-              Edit, reorder, or add sections that appear on the About Us page. Changes go live after saving.
-            </p>
-            <AboutSectionsEditor sections={aboutSections} onChange={setAboutSections} />
-          </SectionCard>
+          {/* Pages sub-tab bar */}
+          <div className="flex gap-1 bg-stone-50 p-1 rounded-xl w-fit border border-stone-100">
+            {([
+              { id: 'about',   label: 'About Us' },
+              { id: 'terms',   label: 'Terms & Conditions' },
+              { id: 'booking', label: 'Booking Terms' },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setPagesSubTab(t.id)}
+                className={`font-body text-sm px-4 py-1.5 rounded-lg transition-all ${
+                  pagesSubTab === t.id
+                    ? 'bg-white text-stone-900 shadow-sm'
+                    : 'text-stone-500 hover:text-stone-700'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
 
-          <SectionCard title="Terms & Conditions Page — Sections">
-            <p className="font-body text-stone-400 text-sm mb-5">
-              Edit, reorder, or add numbered policy sections shown on the Terms &amp; Conditions page.
-            </p>
-            <TermsSectionsEditor sections={termsSections} onChange={setTermsSections} />
-          </SectionCard>
+          {pagesSubTab === 'about' && (
+            <SectionCard title="About Us Page — Sections">
+              <p className="font-body text-stone-400 text-sm mb-5">
+                Edit, reorder, or add sections that appear on the About Us page. Changes go live after saving.
+              </p>
+              <AboutSectionsEditor sections={aboutSections} onChange={setAboutSections} />
+            </SectionCard>
+          )}
 
-          <SectionCard title="Booking Terms (in Booking Modal)">
-            <p className="font-body text-stone-400 text-sm mb-4">
-              This shorter text is shown to guests inside the booking request modal.
-            </p>
-            <textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={8}
-              className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
-              placeholder={'1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.'} />
-          </SectionCard>
+          {pagesSubTab === 'terms' && (
+            <SectionCard title="Terms & Conditions Page — Sections">
+              <p className="font-body text-stone-400 text-sm mb-5">
+                Edit, reorder, or add numbered policy sections shown on the Terms &amp; Conditions page.
+              </p>
+              <TermsSectionsEditor sections={termsSections} onChange={setTermsSections} />
+            </SectionCard>
+          )}
+
+          {pagesSubTab === 'booking' && (
+            <SectionCard title="Booking Terms (in Booking Modal)">
+              <p className="font-body text-stone-400 text-sm mb-4">
+                This shorter text is shown to guests inside the booking request modal.
+              </p>
+              <textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={8}
+                className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
+                placeholder={'1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.'} />
+            </SectionCard>
+          )}
         </>
       )}
 
@@ -737,6 +788,47 @@ export default function SettingsForm({
                 <p className="font-body text-xs text-stone-400 mt-2">Supported: PNG, ICO, SVG. Square images recommended (512×512).</p>
                 {faviconPreview && faviconPreview !== initFaviconUrl && (
                   <p className="font-body text-xs text-gold-600 mt-2">✓ New favicon ready — click Save Settings to apply.</p>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Site Logo Image">
+            <p className="font-body text-stone-400 text-sm mb-5">
+              Upload a logo image to display in the navbar instead of the text brand name. Recommended: transparent PNG, at least 200×60px.
+            </p>
+            <div className="flex items-start gap-6">
+              <div className="flex-shrink-0">
+                {logoUrl ? (
+                  <div className="w-32 h-16 rounded-lg border border-stone-200 overflow-hidden bg-stone-900 flex items-center justify-center px-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={logoUrl} alt="Logo" className="max-w-full max-h-full object-contain" />
+                  </div>
+                ) : (
+                  <div className="w-32 h-16 rounded-lg border border-stone-200 bg-stone-900 flex flex-col items-center justify-center leading-none px-3">
+                    <span className="font-display text-lg text-white">{logoText || 'Centaurus'}</span>
+                    <span className="font-body text-[8px] tracking-[0.2em] uppercase text-yellow-400 mt-0.5">{logoSubtext || 'Luxury Living'}</span>
+                  </div>
+                )}
+                <p className="font-body text-xs text-stone-400 mt-1.5 text-center">{logoUrl ? 'Logo image' : 'Text (default)'}</p>
+              </div>
+              <div className="flex-1">
+                <label className="flex items-center gap-3 border-2 border-dashed border-stone-200 rounded-xl p-4 cursor-pointer hover:border-stone-400 hover:bg-stone-50 transition">
+                  <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={uploadingLogo} />
+                  <ImagePlus className="w-5 h-5 text-stone-400" />
+                  <span className="font-body text-sm text-stone-600">{uploadingLogo ? 'Uploading…' : logoUrl ? 'Replace logo image' : 'Upload logo image'}</span>
+                </label>
+                <p className="font-body text-xs text-stone-400 mt-2">Transparent PNG recommended. If no image is uploaded, the text brand name above is used.</p>
+                {logoUrl && (
+                  <button
+                    onClick={() => setLogoUrl('')}
+                    className="mt-2 font-body text-xs text-red-400 hover:text-red-600 transition"
+                  >
+                    Remove logo image (revert to text)
+                  </button>
+                )}
+                {logoUrl && (
+                  <p className="font-body text-xs text-gold-600 mt-1">✓ Logo ready — click Save Settings to apply.</p>
                 )}
               </div>
             </div>
