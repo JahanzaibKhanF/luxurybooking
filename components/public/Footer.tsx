@@ -82,12 +82,7 @@ export default function Footer() {
           <p className="font-body text-stone-600 text-xs">
             © {new Date().getFullYear()} Centaurus Luxury Living. Managed by Ishtiaq Ali.
           </p>
-          <Link
-            href="/admin"
-            className="font-body text-stone-700 text-xs hover:text-stone-500 transition-colors"
-          >
-            Admin
-          </Link>
+         
         </div>
       </div>
     </footer>
