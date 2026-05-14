@@ -33,6 +33,6 @@ export async function PUT(req: NextRequest) {
     create: { key: `page_sections_${page}`, value: JSON.stringify(sections) },
   });
 
-  revalidatePath(`/${page === 'terms' ? 'terms' : 'about'}`);
+  revalidatePath(`/${page === 'terms' ? 'terms' : page === 'privacy' ? 'privacy' : 'about'}`);
   return NextResponse.json({ ok: true });
 }

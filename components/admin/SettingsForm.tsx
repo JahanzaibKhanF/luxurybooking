@@ -53,6 +53,7 @@ interface Props {
   faviconUrl: string;
   aboutSections: PageSection[];
   termsSections: PageSection[];
+  privacySections: PageSection[];
 }
 
 // ─── helpers ─────────────────────────────────────────────────────
@@ -213,6 +214,93 @@ function TermsSectionsEditor({
         className="flex items-center gap-2 border-2 border-dashed border-stone-200 rounded-xl px-5 py-4 font-body text-sm text-stone-500 hover:border-stone-400 hover:text-stone-700 transition"
       >
         <Plus className="w-4 h-4" /> Add new section
+      </button>
+    </div>
+  );
+}
+
+// ─── Privacy sections editor ──────────────────────────────────────
+interface PrivacySection extends PageSection {
+  type: 'privacy-section';
+  number: string;
+  title: string;
+  iconPath: string;
+  body: string;
+}
+
+function PrivacySectionsEditor({
+  sections, onChange,
+}: { sections: PageSection[]; onChange: (s: PageSection[]) => void }) {
+  const privSections = sections as PrivacySection[];
+
+  function addSection() {
+    const num = String(privSections.length + 1).padStart(2, '0');
+    onChange([
+      ...privSections,
+      {
+        id: uid(),
+        type: 'privacy-section',
+        number: num,
+        title: 'New Section',
+        iconPath: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        body: 'Describe your privacy practice here.',
+      },
+    ]);
+  }
+
+  function updateSection(id: string, patch: Partial<PrivacySection>) {
+    onChange(privSections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }
+
+  function removeSection(id: string) {
+    const updated = privSections.filter((s) => s.id !== id);
+    onChange(updated.map((s, i) => ({ ...s, number: String(i + 1).padStart(2, '0') })));
+  }
+
+  function moveSection(id: string, dir: -1 | 1) {
+    const idx = privSections.findIndex((s) => s.id === id);
+    if (idx < 0) return;
+    const next = [...privSections];
+    const swap = idx + dir;
+    if (swap < 0 || swap >= next.length) return;
+    [next[idx], next[swap]] = [next[swap], next[idx]];
+    onChange(next.map((s, i) => ({ ...s, number: String(i + 1).padStart(2, '0') })));
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {privSections.map((sec, idx) => (
+        <div key={sec.id} className="border border-stone-200 rounded-xl p-4 bg-stone-50">
+          <div className="flex items-center justify-between mb-3">
+            <span className="font-body text-xs text-stone-500 font-medium">{sec.number}</span>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => moveSection(sec.id, -1)} disabled={idx === 0}
+                className="p-1.5 rounded-lg hover:bg-stone-200 disabled:opacity-30 transition"><ChevronUp className="w-3.5 h-3.5 text-stone-500" /></button>
+              <button type="button" onClick={() => moveSection(sec.id, 1)} disabled={idx === privSections.length - 1}
+                className="p-1.5 rounded-lg hover:bg-stone-200 disabled:opacity-30 transition"><ChevronDown className="w-3.5 h-3.5 text-stone-500" /></button>
+              <button type="button" onClick={() => removeSection(sec.id)}
+                className="p-1.5 rounded-lg hover:bg-red-100 transition"><Trash2 className="w-3.5 h-3.5 text-red-400" /></button>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label className="font-body text-xs text-stone-500 mb-1 block">Section Title</label>
+              <input type="text" value={sec.title}
+                onChange={(e) => updateSection(sec.id, { title: e.target.value })}
+                className="w-full border border-stone-200 rounded-lg px-3 py-2 font-body text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition bg-white" />
+            </div>
+            <div>
+              <label className="font-body text-xs text-stone-500 mb-1 block">Body Text</label>
+              <textarea value={sec.body} rows={4}
+                onChange={(e) => updateSection(sec.id, { body: e.target.value })}
+                className="w-full border border-stone-200 rounded-lg px-3 py-2 font-body text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y bg-white" />
+            </div>
+          </div>
+        </div>
+      ))}
+      <button type="button" onClick={addSection}
+        className="flex items-center gap-2 font-body text-sm text-stone-600 border border-dashed border-stone-300 rounded-xl px-4 py-3 hover:border-stone-500 hover:text-stone-900 transition">
+        <Plus className="w-4 h-4" /> Add Section
       </button>
     </div>
   );
@@ -457,6 +545,7 @@ export default function SettingsForm({
   faviconUrl: initFaviconUrl,
   aboutSections: initAboutSections,
   termsSections: initTermsSections,
+  privacySections: initPrivacySections,
 }: Props) {
   const [heroImages, setHeroImages]         = useState<HeroImage[]>(initial);
   const [phone, setPhone]                   = useState(initPhone);
@@ -470,6 +559,7 @@ export default function SettingsForm({
   const [faviconUrl]                        = useState(initFaviconUrl);
   const [aboutSections, setAboutSections]   = useState<PageSection[]>(initAboutSections);
   const [termsSections, setTermsSections]   = useState<TermsSection[]>(initTermsSections as TermsSection[]);
+  const [privacySections, setPrivacySections] = useState<PageSection[]>(initPrivacySections);
   const [uploading, setUploading]           = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
   const [uploadingLogo, setUploadingLogo]   = useState(false);
@@ -477,7 +567,7 @@ export default function SettingsForm({
   const [logoUrl, setLogoUrl]               = useState('');
   const [saving, setSaving]                 = useState(false);
   const [activeTab, setActiveTab]           = useState<'homepage' | 'pages' | 'branding' | 'contact'>('homepage');
-  const [pagesSubTab, setPagesSubTab]       = useState<'about' | 'terms' | 'booking'>('about');
+  const [pagesSubTab, setPagesSubTab]       = useState<'about' | 'terms' | 'booking' | 'privacy'>('about');
 
   // ── Hero upload ──────────────────────────────────────────────
   async function handleHeroUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -579,6 +669,11 @@ export default function SettingsForm({
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ page: 'terms', sections: termsSections }),
+        }),
+        fetch('/api/page-sections', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page: 'privacy', sections: privacySections }),
         }),
       ]);
 
@@ -682,6 +777,7 @@ export default function SettingsForm({
               { id: 'about',   label: 'About Us' },
               { id: 'terms',   label: 'Terms & Conditions' },
               { id: 'booking', label: 'Booking Terms' },
+              { id: 'privacy', label: 'Privacy Policy' },
             ] as const).map((t) => (
               <button
                 key={t.id}
@@ -723,6 +819,15 @@ export default function SettingsForm({
               <textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={8}
                 className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition resize-y"
                 placeholder={'1. Check-in is from 2:00 PM and check-out by 12:00 PM.\n2. Guests are responsible for any damages to the property.'} />
+            </SectionCard>
+          )}
+
+          {pagesSubTab === 'privacy' && (
+            <SectionCard title="Privacy Policy Page — Sections">
+              <p className="font-body text-stone-400 text-sm mb-5">
+                Edit the sections shown on the Privacy Policy page at <code className="text-xs bg-stone-100 px-1 py-0.5 rounded">/privacy</code>. Each section has a title and a paragraph of body text. Changes go live after saving.
+              </p>
+              <PrivacySectionsEditor sections={privacySections} onChange={setPrivacySections} />
             </SectionCard>
           )}
         </>
