@@ -68,6 +68,7 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
               { href: '/#apartments', label: 'Apartments' },
               { href: '/about', label: 'About Us' },
               { href: '/terms', label: 'Terms' },
+  { href: '/privacy', label: 'Privacy Policy' },     
             ].map((item) => (
               <Link
                 key={item.href}
@@ -114,6 +115,8 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
             <Link href="/#apartments" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>Apartments</Link>
             <Link href="/about" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>About Us</Link>
             <Link href="/terms" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>Terms</Link>
+            <Link href="/privacy" className="font-body text-stone-700 py-2" onClick={() => setMenuOpen(false)}>Privacy Policy</Link>
+            
             <a href="tel:+923125793832" className="font-body text-stone-900 font-medium py-2">Contact Us</a>
           </div>
         )}
