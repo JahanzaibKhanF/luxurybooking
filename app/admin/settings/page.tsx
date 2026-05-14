@@ -105,7 +105,7 @@ const DEFAULT_PRIVACY_SECTIONS = [
   },
 ];
 
-
+export default async function SettingsPage() {
   if (!isAuthenticated()) redirect('/admin/login');
 
   const settings = await Promise.all([
