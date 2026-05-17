@@ -16,10 +16,10 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link href="/" className="flex flex-col leading-none">
-            <span className="font-display text-2xl md:text-3xl text-stone-900 font-semibold transition-colors duration-300">
+            <span className="font-display text-2xl md:text-3xl text-stone-900 transition-colors duration-300">
               {logoText}
             </span>
-            <span className="font-body text-[10px] tracking-[0.3em] uppercase text-gold-500 font-medium transition-colors duration-300">
+            <span className="font-body text-[10px] tracking-[0.3em] uppercase text-gold-500 transition-colors duration-300">
               {logoSubtext}
             </span>
           </Link>
@@ -66,7 +66,7 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
             <Link href="/about" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>About Us</Link>
             <Link href="/terms" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>Terms</Link>
             <Link href="/privacy" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>Privacy Policy</Link>
-            <a href="tel:+923125793832" className="font-body text-stone-900 font-semibold py-2">Contact Us</a>
+            <a href="tel:+923125793832" className="font-body text-stone-900 font-medium py-2">Contact Us</a>
           </div>
         )}
       </div>

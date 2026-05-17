@@ -1,1 +1,18 @@
 node_modules/
+dist/
+.env
+.env*.local
+
+# Next.js build output
+.next/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+.gitignore
