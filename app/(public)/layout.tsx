@@ -6,18 +6,22 @@ import { prisma } from '@/lib/prisma';
 
 export const revalidate = 60;
 
-async function getLogoSettings() {
+async function getLayoutSettings() {
   try {
-    const [logoText, logoSubtext] = await Promise.all([
+    const [logoText, logoSubtext, locationName, mapLink] = await Promise.all([
       prisma.setting.findUnique({ where: { key: 'logo_text' } }),
       prisma.setting.findUnique({ where: { key: 'logo_subtext' } }),
+      prisma.setting.findUnique({ where: { key: 'office_location_name' } }),
+      prisma.setting.findUnique({ where: { key: 'office_map_link' } }),
     ]);
     return {
       logoText: logoText?.value ?? 'Centaurus',
       logoSubtext: logoSubtext?.value ?? 'Luxury Living',
+      officeLocationName: locationName?.value ?? '',
+      officeMapLink: mapLink?.value ?? '',
     };
   } catch {
-    return { logoText: 'Centaurus', logoSubtext: 'Luxury Living' };
+    return { logoText: 'Centaurus', logoSubtext: 'Luxury Living', officeLocationName: '', officeMapLink: '' };
   }
 }
 
@@ -26,14 +30,22 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { logoText, logoSubtext } = await getLogoSettings();
+  const { logoText, logoSubtext, officeLocationName, officeMapLink } = await getLayoutSettings();
 
   return (
     <>
       <ToasterProvider />
-      <Navbar logoText={logoText} logoSubtext={logoSubtext} />
+      <Navbar
+        logoText={logoText}
+        logoSubtext={logoSubtext}
+        officeLocationName={officeLocationName || undefined}
+        officeMapLink={officeMapLink || undefined}
+      />
       <main className="pt-16 md:pt-20">{children}</main>
-      <Footer />
+      <Footer
+        officeLocationName={officeLocationName || undefined}
+        officeMapLink={officeMapLink || undefined}
+      />
     </>
   );
 }

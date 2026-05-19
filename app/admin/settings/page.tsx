@@ -122,6 +122,8 @@ export default async function SettingsPage() {
     prisma.setting.findUnique({ where: { key: 'page_sections_about' } }),
     prisma.setting.findUnique({ where: { key: 'page_sections_terms' } }),
     prisma.setting.findUnique({ where: { key: 'page_sections_privacy' } }),
+    prisma.setting.findUnique({ where: { key: 'office_location_name' } }),
+    prisma.setting.findUnique({ where: { key: 'office_map_link' } }),
   ]);
 
   const [
@@ -129,6 +131,7 @@ export default async function SettingsPage() {
     headingSetting, subtextSetting, badgeSetting,
     logoTextSetting, logoSubtextSetting, faviconSetting,
     aboutSectionsSetting, termsSectionsSetting, privacySectionsSetting,
+    locationNameSetting, mapLinkSetting,
   ] = settings;
 
   const heroImages: Array<{ url: string; publicId: string }> = heroSetting
@@ -169,6 +172,8 @@ export default async function SettingsPage() {
         aboutSections={aboutSections}
         termsSections={termsSections}
         privacySections={privacySections}
+        officeLocationName={locationNameSetting?.value ?? ''}
+        officeMapLink={mapLinkSetting?.value ?? ''}
       />
     </div>
   );

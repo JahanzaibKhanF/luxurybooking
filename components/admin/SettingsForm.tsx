@@ -54,6 +54,8 @@ interface Props {
   aboutSections: PageSection[];
   termsSections: PageSection[];
   privacySections: PageSection[];
+  officeLocationName: string;
+  officeMapLink: string;
 }
 
 // ─── helpers ─────────────────────────────────────────────────────
@@ -546,6 +548,8 @@ export default function SettingsForm({
   aboutSections: initAboutSections,
   termsSections: initTermsSections,
   privacySections: initPrivacySections,
+  officeLocationName: initLocationName,
+  officeMapLink: initMapLink,
 }: Props) {
   const [heroImages, setHeroImages]         = useState<HeroImage[]>(initial);
   const [phone, setPhone]                   = useState(initPhone);
@@ -557,6 +561,8 @@ export default function SettingsForm({
   const [logoText, setLogoText]             = useState(initLogoText);
   const [logoSubtext, setLogoSubtext]       = useState(initLogoSubtext);
   const [faviconUrl]                        = useState(initFaviconUrl);
+  const [officeLocationName, setOfficeLocationName] = useState(initLocationName);
+  const [officeMapLink, setOfficeMapLink]   = useState(initMapLink);
   const [aboutSections, setAboutSections]   = useState<PageSection[]>(initAboutSections);
   const [termsSections, setTermsSections]   = useState<TermsSection[]>(initTermsSections as TermsSection[]);
   const [privacySections, setPrivacySections] = useState<PageSection[]>(initPrivacySections);
@@ -658,6 +664,8 @@ export default function SettingsForm({
             logo_subtext: logoSubtext,
             favicon_url: faviconPreview,
             logo_url: logoUrl,
+            office_location_name: officeLocationName,
+            office_map_link: officeMapLink,
           }),
         }),
         fetch('/api/page-sections', {
@@ -956,6 +964,52 @@ export default function SettingsForm({
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
                 placeholder="info@centaurusapartments.com" />
+            </div>
+
+            {/* Divider */}
+            <div className="border-t border-stone-100 pt-4 mt-2">
+              <p className="font-body text-sm font-medium text-stone-700 mb-1">Office / Location</p>
+              <p className="font-body text-xs text-stone-400 mb-4">
+                Shown as a clickable location chip in the navbar and footer. When clicked, it opens your map link. Leave blank to hide.
+              </p>
+              <div className="flex flex-col gap-4">
+                <div>
+                  <label className="block font-body text-sm text-stone-700 mb-2">Location Display Name</label>
+                  <input
+                    type="text"
+                    value={officeLocationName}
+                    onChange={(e) => setOfficeLocationName(e.target.value)}
+                    className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
+                    placeholder="e.g. F-8, The Centaurus"
+                  />
+                  <p className="font-body text-xs text-stone-400 mt-1">Short label shown in the navbar corner and footer — e.g. &quot;F-8 · Tower 1&quot; or &quot;The Centaurus, Islamabad&quot;.</p>
+                </div>
+                <div>
+                  <label className="block font-body text-sm text-stone-700 mb-2">Map Link</label>
+                  <input
+                    type="url"
+                    value={officeMapLink}
+                    onChange={(e) => setOfficeMapLink(e.target.value)}
+                    className="w-full border border-stone-200 rounded-xl px-4 py-3 font-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900 transition"
+                    placeholder="https://maps.google.com/?q=The+Centaurus+Islamabad"
+                  />
+                  <p className="font-body text-xs text-stone-400 mt-1">Paste a Google Maps, Apple Maps, or any other map URL. Users will be taken here when they tap the location chip.</p>
+                </div>
+
+                {/* Live preview */}
+                {officeLocationName && (
+                  <div className="mt-2">
+                    <p className="font-body text-xs text-stone-500 mb-2">Preview (how it appears in navbar):</p>
+                    <div className="flex items-center gap-1.5 border border-stone-200 rounded-full px-3 py-1.5 w-fit bg-white">
+                      <svg className="w-3 h-3 text-yellow-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span className="font-body text-xs text-stone-600 tracking-wide">{officeLocationName}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </SectionCard>

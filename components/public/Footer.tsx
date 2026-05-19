@@ -1,7 +1,13 @@
 // components/public/Footer.tsx
 import Link from 'next/link';
+import { MapPin } from 'lucide-react';
 
-export default function Footer() {
+interface Props {
+  officeLocationName?: string;
+  officeMapLink?: string;
+}
+
+export default function Footer({ officeLocationName, officeMapLink }: Props) {
   return (
     <footer className="bg-stone-950 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -60,12 +66,31 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <p className="font-body text-stone-400 text-sm leading-relaxed">
-                  Apartment 1903, Tower 1, The Centaurus, Sector F-8,<br />Islamabad, Pakistan
-                </p>
+                {officeLocationName ? (
+                  officeMapLink ? (
+                    <a
+                      href={officeMapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-2 font-body text-stone-400 text-sm hover:text-white transition-colors group"
+                    >
+                      <MapPin className="w-4 h-4 text-gold-500 mt-0.5 flex-shrink-0 group-hover:text-gold-400 transition-colors" />
+                      <span>{officeLocationName}</span>
+                    </a>
+                  ) : (
+                    <span className="flex items-start gap-2 font-body text-stone-400 text-sm">
+                      <MapPin className="w-4 h-4 text-gold-500 mt-0.5 flex-shrink-0" />
+                      <span>{officeLocationName}</span>
+                    </span>
+                  )
+                ) : (
+                  <p className="font-body text-stone-400 text-sm leading-relaxed">
+                    Apartment 1903, Tower 1, The Centaurus, Sector F-8,<br />Islamabad, Pakistan
+                  </p>
+                )}
               </li>
               
-              {/* This is the Legal Disclaimer for Google Ads */}
+              {/* Legal Disclaimer for Google Ads */}
               <li className="pt-4 border-t border-stone-800/50">
                 <p className="font-body text-stone-500 text-[11px] leading-relaxed italic">
                   <strong>Disclaimer:</strong> Centaurus Luxury Living is an independent rental management service. 
@@ -82,7 +107,6 @@ export default function Footer() {
           <p className="font-body text-stone-600 text-xs">
             © {new Date().getFullYear()} Centaurus Luxury Living. Managed by Ishtiaq Ali.
           </p>
-         
         </div>
       </div>
     </footer>

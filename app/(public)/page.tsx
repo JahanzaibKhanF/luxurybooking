@@ -113,7 +113,7 @@ export default async function HomePage() {
             ].map((f) => (
               <div key={f.title} className="flex flex-col items-center gap-4">
                 <span className="flex items-center justify-center">{f.icon}</span>
-                <h3 className="font-display text-2xl text-gold-300">{f.title}</h3>
+                <h3 className="font-body text-lg font-semibold text-gold-300 tracking-wide">{f.title}</h3>
                 <p className="font-body text-stone-400 leading-relaxed text-sm">{f.desc}</p>
               </div>
             ))}

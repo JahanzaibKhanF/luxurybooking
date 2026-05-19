@@ -129,7 +129,7 @@ export default async function TermsPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d={sec.iconPath} />
                   </svg>
                 </div>
-                <h2 className="font-display text-2xl md:text-3xl font-light text-stone-900">
+                <h2 className="font-body text-xl font-semibold text-stone-900">
                   {sec.title}
                 </h2>
               </div>

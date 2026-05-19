@@ -2,13 +2,21 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { MapPin } from 'lucide-react';
 
 interface Props {
   logoText?: string;
   logoSubtext?: string;
+  officeLocationName?: string;
+  officeMapLink?: string;
 }
 
-export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury Living' }: Props) {
+export default function Navbar({
+  logoText = 'Centaurus',
+  logoSubtext = 'Luxury Living',
+  officeLocationName,
+  officeMapLink,
+}: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -40,6 +48,28 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
                 {item.label}
               </Link>
             ))}
+
+            {/* Location chip */}
+            {officeLocationName && (
+              officeMapLink ? (
+                <a
+                  href={officeMapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 font-body text-xs text-stone-500 hover:text-stone-800 transition-colors duration-300 border border-stone-200 rounded-full px-3 py-1.5 hover:border-stone-400"
+                  title="Open in Maps"
+                >
+                  <MapPin className="w-3 h-3 text-gold-500 flex-shrink-0" />
+                  <span className="tracking-wide">{officeLocationName}</span>
+                </a>
+              ) : (
+                <span className="flex items-center gap-1.5 font-body text-xs text-stone-500 border border-stone-200 rounded-full px-3 py-1.5">
+                  <MapPin className="w-3 h-3 text-gold-500 flex-shrink-0" />
+                  <span className="tracking-wide">{officeLocationName}</span>
+                </span>
+              )
+            )}
+
             <a
               href="tel:+923125793832"
               className="font-body text-sm px-5 py-2.5 rounded-full border border-stone-900 text-stone-900 font-medium hover:bg-stone-900 hover:text-white transition-all duration-300"
@@ -66,6 +96,25 @@ export default function Navbar({ logoText = 'Centaurus', logoSubtext = 'Luxury L
             <Link href="/about" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>About Us</Link>
             <Link href="/terms" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>Terms</Link>
             <Link href="/privacy" className="font-body text-stone-700 font-medium py-2" onClick={() => setMenuOpen(false)}>Privacy Policy</Link>
+            {officeLocationName && (
+              officeMapLink ? (
+                <a
+                  href={officeMapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 font-body text-stone-600 py-2"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <MapPin className="w-4 h-4 text-gold-500" />
+                  {officeLocationName}
+                </a>
+              ) : (
+                <span className="flex items-center gap-2 font-body text-stone-600 py-2">
+                  <MapPin className="w-4 h-4 text-gold-500" />
+                  {officeLocationName}
+                </span>
+              )
+            )}
             <a href="tel:+923125793832" className="font-body text-stone-900 font-medium py-2">Contact Us</a>
           </div>
         )}

@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import ImageUploader, { UploadedImage } from './ImageUploader';
 import type { Apartment, ApartmentImage } from '@prisma/client';
 
-const TYPES = ['Studio', '1 Bedroom', '2 Bedroom', '3 Bedroom', 'Penthouse'];
+const TYPES = ['Studio', '1 Bedroom', '1 Bedroom + Study', '2 Bedroom', '2 Bedroom + Study', '3 Bedroom', 'Penthouse'];
 const VIEWS = ['Margalla View', 'City View', 'Garden View', 'Pool View', 'Dual View'];
 
 interface Props {

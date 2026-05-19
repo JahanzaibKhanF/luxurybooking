@@ -100,7 +100,7 @@ export default async function AboutPage() {
                     <span className="font-body text-[10px] tracking-[0.35em] uppercase text-gold-500">
                       {sec.badge as string}
                     </span>
-                    <h2 className="font-display text-4xl font-light mt-2 text-stone-900">
+                    <h2 className="font-body text-2xl font-semibold mt-2 text-stone-900">
                       {sec.title as string}
                     </h2>
                     <div className="mt-4 w-10 h-px bg-gold-400" />
@@ -125,7 +125,7 @@ export default async function AboutPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-display text-2xl font-light text-stone-900 mb-3">
+                    <h3 className="font-body text-lg font-semibold text-stone-900 mb-3">
                       {sec.title as string}
                     </h3>
                     <p
@@ -171,7 +171,7 @@ export default async function AboutPage() {
                   </span>
                 ) : null}
                 {title ? (
-                  <h2 className="font-display text-4xl font-light text-stone-900">{title}</h2>
+                  <h2 className="font-body text-2xl font-semibold text-stone-900">{title}</h2>
                 ) : null}
                 {body ? (
                   <p
