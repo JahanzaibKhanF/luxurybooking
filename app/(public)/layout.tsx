@@ -31,6 +31,7 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const { logoText, logoSubtext, officeLocationName, officeMapLink } = await getLayoutSettings();
+  const hasLocation = Boolean(officeLocationName);
 
   return (
     <>
@@ -41,7 +42,8 @@ export default async function PublicLayout({
         officeLocationName={officeLocationName || undefined}
         officeMapLink={officeMapLink || undefined}
       />
-      <main className="pt-16 md:pt-20">{children}</main>
+      {/* pt accounts for top utility bar (32px) + navbar (64px mobile / 80px md) */}
+      <main className={hasLocation ? 'pt-24 md:pt-28' : 'pt-16 md:pt-20'}>{children}</main>
       <Footer
         officeLocationName={officeLocationName || undefined}
         officeMapLink={officeMapLink || undefined}
