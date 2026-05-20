@@ -85,7 +85,7 @@ export default function ApartmentCard({ apartment, index }: Props) {
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
         <Link href={href}>
-          <h3 className="font-display text-xl text-stone-900 mb-1 leading-snug group-hover:text-stone-700 transition-colors">
+          <h3 className="font-serif text-xl text-stone-900 mb-1 leading-snug group-hover:text-stone-700 transition-colors">
             {apartment.title}
           </h3>
         </Link>
