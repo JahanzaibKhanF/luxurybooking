@@ -139,7 +139,7 @@ export default async function ApartmentDetailPage({ params }: Props) {
               )}
             </div>
 
-            <h1 className="font-display text-4xl md:text-5xl text-stone-900 mb-6 leading-tight">{apartment.title}</h1>
+            <h1 className="font-serif text-4xl md:text-5xl text-stone-900 mb-6 leading-tight">{apartment.title}</h1>
             <div className="w-12 h-px bg-gold-400 mb-8" />
             <p className="font-body text-stone-600 leading-relaxed text-base whitespace-pre-wrap">{apartment.description}</p>
 
