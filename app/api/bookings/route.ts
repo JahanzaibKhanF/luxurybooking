@@ -7,7 +7,7 @@ import { isAuthenticated } from '@/lib/auth';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { apartmentId, apartmentName, guestName, guestPhone, guestEmail, adults, kids, message } = body;
+    const { apartmentId, apartmentName, guestName, guestPhone, guestEmail, adults, kids, checkInDate, checkInTime, checkOutDate, checkOutTime, message } = body;
 
     if (!apartmentId || !guestName || !guestPhone) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -27,6 +27,10 @@ export async function POST(req: NextRequest) {
         guestEmail: guestEmail || null,
         adults: Number(adults) || 1,
         kids: Number(kids) || 0,
+        checkInDate: checkInDate || null,
+        checkInTime: checkInTime || null,
+        checkOutDate: checkOutDate || null,
+        checkOutTime: checkOutTime || null,
         message: message || null,
         status: 'new',
       },

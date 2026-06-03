@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Phone, Mail, Users, Baby, MessageSquare,
-  Building2, Clock, CheckCheck, PhoneCall, Trash2, Bell,
+  Building2, Clock, CheckCheck, PhoneCall, Trash2, Bell, CalendarDays,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -15,6 +15,10 @@ interface Booking {
   guestEmail: string | null;
   adults: number;
   kids: number;
+  checkInDate: string | null;
+  checkInTime: string | null;
+  checkOutDate: string | null;
+  checkOutTime: string | null;
   message: string | null;
   status: string;
   createdAt: string;
@@ -140,6 +144,32 @@ export default function BookingsPanel({ initialBookings }: Props) {
                   <Building2 className="w-4 h-4 text-stone-400 flex-shrink-0" />
                   {b.apartmentName}
                 </div>
+
+                {/* Check-in / Check-out dates */}
+                {(b.checkInDate || b.checkOutDate) && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {b.checkInDate && (
+                      <div className="flex items-center gap-2.5 p-3 rounded-xl border border-stone-100 bg-stone-50">
+                        <CalendarDays className="w-4 h-4 text-gold-500 flex-shrink-0" />
+                        <div>
+                          <p className="font-body text-xs text-stone-400">Check-in</p>
+                          <p className="font-body text-sm text-stone-900 font-medium">{b.checkInDate}</p>
+                          {b.checkInTime && <p className="font-body text-xs text-stone-500">{b.checkInTime}</p>}
+                        </div>
+                      </div>
+                    )}
+                    {b.checkOutDate && (
+                      <div className="flex items-center gap-2.5 p-3 rounded-xl border border-stone-100 bg-stone-50">
+                        <CalendarDays className="w-4 h-4 text-gold-500 flex-shrink-0" />
+                        <div>
+                          <p className="font-body text-xs text-stone-400">Check-out</p>
+                          <p className="font-body text-sm text-stone-900 font-medium">{b.checkOutDate}</p>
+                          {b.checkOutTime && <p className="font-body text-xs text-stone-500">{b.checkOutTime}</p>}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Contact & guest details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

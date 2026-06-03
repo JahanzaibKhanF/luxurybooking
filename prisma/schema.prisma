@@ -47,6 +47,10 @@ model BookingRequest {
   guestEmail    String?
   adults        Int      @default(1)
   kids          Int      @default(0)
+  checkInDate   String?
+  checkInTime   String?
+  checkOutDate  String?
+  checkOutTime  String?
   message       String?
   status        String   @default("new")
   createdAt     DateTime @default(now())

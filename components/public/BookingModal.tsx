@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   X, Plus, Minus, User, Phone, Mail, MessageSquare,
   ChevronRight, CheckCircle2, AlertCircle, Loader2,
+  CalendarDays, Clock,
 } from 'lucide-react';
 
 interface Props {
@@ -19,16 +20,20 @@ type Step = 'form' | 'terms' | 'success';
 export default function BookingModal({
   isOpen, onClose, apartmentId, apartmentTitle, terms,
 }: Props) {
-  const [step, setStep]             = useState<Step>('form');
-  const [adults, setAdults]         = useState(1);
-  const [kids, setKids]             = useState(0);
-  const [guestName, setGuestName]   = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [message, setMessage]       = useState('');
-  const [agreed, setAgreed]         = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError]           = useState('');
+  const [step, setStep]               = useState<Step>('form');
+  const [adults, setAdults]           = useState(1);
+  const [kids, setKids]               = useState(0);
+  const [guestName, setGuestName]     = useState('');
+  const [guestPhone, setGuestPhone]   = useState('');
+  const [guestEmail, setGuestEmail]   = useState('');
+  const [checkInDate, setCheckInDate] = useState('');
+  const [checkInTime, setCheckInTime] = useState('');
+  const [checkOutDate, setCheckOutDate] = useState('');
+  const [checkOutTime, setCheckOutTime] = useState('');
+  const [message, setMessage]         = useState('');
+  const [agreed, setAgreed]           = useState(false);
+  const [submitting, setSubmitting]   = useState(false);
+  const [error, setError]             = useState('');
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,6 +41,7 @@ export default function BookingModal({
       setTimeout(() => {
         setStep('form'); setAdults(1); setKids(0);
         setGuestName(''); setGuestPhone(''); setGuestEmail('');
+        setCheckInDate(''); setCheckInTime(''); setCheckOutDate(''); setCheckOutTime('');
         setMessage(''); setAgreed(false); setSubmitting(false); setError('');
       }, 300);
     }
@@ -71,6 +77,8 @@ export default function BookingModal({
           apartmentId, apartmentName: apartmentTitle,
           guestName: guestName.trim(), guestPhone: guestPhone.trim(),
           guestEmail: guestEmail.trim() || null, adults, kids,
+          checkInDate: checkInDate || null, checkInTime: checkInTime || null,
+          checkOutDate: checkOutDate || null, checkOutTime: checkOutTime || null,
           message: message.trim() || null,
         }),
       });
@@ -118,6 +126,57 @@ export default function BookingModal({
                 <div className="flex flex-col gap-3">
                   <GuestCounter label="Adults" sub="Age 13+" value={adults} min={1} max={20} onChange={(v) => setAdults(clamp(v,1,20))} />
                   <GuestCounter label="Children" sub="Under 13" value={kids} min={0} max={20} onChange={(v) => setKids(clamp(v,0,20))} />
+                </div>
+              </div>
+
+              {/* Date & Time */}
+              <div className="bg-stone-50 rounded-xl border border-stone-100 p-4">
+                <p className="font-body text-xs font-medium text-stone-500 uppercase tracking-wider mb-4">Check-in &amp; Check-out</p>
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <p className="font-body text-xs text-stone-500">Check-in</p>
+                    <div className="flex gap-2">
+                      <Field icon={<CalendarDays className="w-4 h-4 text-stone-400" />}>
+                        <input
+                          type="date"
+                          value={checkInDate}
+                          onChange={(e) => setCheckInDate(e.target.value)}
+                          min={new Date().toISOString().split('T')[0]}
+                          className="input-field"
+                        />
+                      </Field>
+                      <Field icon={<Clock className="w-4 h-4 text-stone-400" />}>
+                        <input
+                          type="time"
+                          value={checkInTime}
+                          onChange={(e) => setCheckInTime(e.target.value)}
+                          className="input-field"
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <p className="font-body text-xs text-stone-500">Check-out</p>
+                    <div className="flex gap-2">
+                      <Field icon={<CalendarDays className="w-4 h-4 text-stone-400" />}>
+                        <input
+                          type="date"
+                          value={checkOutDate}
+                          onChange={(e) => setCheckOutDate(e.target.value)}
+                          min={checkInDate || new Date().toISOString().split('T')[0]}
+                          className="input-field"
+                        />
+                      </Field>
+                      <Field icon={<Clock className="w-4 h-4 text-stone-400" />}>
+                        <input
+                          type="time"
+                          value={checkOutTime}
+                          onChange={(e) => setCheckOutTime(e.target.value)}
+                          className="input-field"
+                        />
+                      </Field>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -184,6 +243,12 @@ export default function BookingModal({
               <div className="bg-stone-50 rounded-xl border border-stone-100 p-4 w-full text-left">
                 <p className="font-body text-xs font-medium text-stone-500 uppercase tracking-wider mb-3">Summary</p>
                 <div className="flex flex-col gap-1.5 font-body text-sm text-stone-700">
+                  {checkInDate && (
+                    <div className="flex justify-between"><span>Check-in</span><span className="font-medium">{checkInDate}{checkInTime ? ` at ${checkInTime}` : ''}</span></div>
+                  )}
+                  {checkOutDate && (
+                    <div className="flex justify-between"><span>Check-out</span><span className="font-medium">{checkOutDate}{checkOutTime ? ` at ${checkOutTime}` : ''}</span></div>
+                  )}
                   <div className="flex justify-between"><span>Adults</span><span className="font-medium">{adults}</span></div>
                   {kids > 0 && <div className="flex justify-between"><span>Children</span><span className="font-medium">{kids}</span></div>}
                 </div>
